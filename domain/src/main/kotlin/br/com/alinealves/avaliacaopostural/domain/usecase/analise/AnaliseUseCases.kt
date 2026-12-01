@@ -1,9 +1,12 @@
 package br.com.alinealves.avaliacaopostural.domain.usecase.analise
 
 import br.com.alinealves.avaliacaopostural.domain.common.Relogio
+import br.com.alinealves.avaliacaopostural.domain.geometry.CalculoSimetrografo
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
 import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.SlotProtocolo
+import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import br.com.alinealves.avaliacaopostural.domain.pose.AnalisadorImagem
 import br.com.alinealves.avaliacaopostural.domain.pose.ControleQualidade
 import br.com.alinealves.avaliacaopostural.domain.pose.FalhaDeteccao
@@ -57,7 +60,13 @@ class AnalisarFoto @Inject constructor(
                 ControleQualidade.avaliar(deteccao, metricas, slotProtocolo)
             ).distinct()
         val principal = ControleQualidade.principal(ControleQualidade.pessoasDistintas(deteccao.pessoas))
+        // Tipos já revisados pelo profissional não recebem um ponto novo da IA (evita duplicar).
+        val revisados = avaliacoes.observarPontos(foto.id).first()
+            .filter { it.origem != OrigemPonto.IA }
+            .map { it.tipo }
+            .toSet()
         val pontos = principal?.let { ControleQualidade.paraPontos(it, foto.id) }.orEmpty()
+            .filterNot { it.tipo in revisados }
 
         val analisada = foto.copy(
             qualidadeOk = motivos.isEmpty(),
@@ -82,12 +91,44 @@ class SlotsPendentesDeAnalise @Inject constructor(private val avaliacoes: Avalia
     }
 }
 
+/** Situação de um ponto que a vista exige, para a lista de revisão. */
+data class ItemRevisao(
+    val tipo: TipoPonto,
+    /** Pontos efetivos do tipo (1 para tipos simples; 0..n para a coluna). */
+    val pontos: List<PontoAnatomico>,
+) {
+    val ponto: PontoAnatomico? get() = pontos.firstOrNull()
+    val marcado: Boolean get() = pontos.isNotEmpty()
+    val baixaConfianca: Boolean get() = pontos.any { ControleQualidade.pontoBaixaConfianca(it) }
+
+    /** Precisa de ação do profissional: falta marcar, ou ponto da IA com confiança baixa. */
+    val precisaRevisao: Boolean get() = !marcado || baixaConfianca
+}
+
 /** Uma foto com seu slot do protocolo e os pontos anatômicos. */
 data class FotoComPontos(
     val slot: SlotProtocolo,
     val foto: FotoAvaliacao,
     val pontos: List<PontoAnatomico>,
 ) {
+    /**
+     * Pontos que valem: um por tipo (o do profissional tem prioridade sobre o da IA) e todos os
+     * da coluna. É o que se desenha e o que entra nas medidas.
+     */
+    val pontosEfetivos: List<PontoAnatomico>
+        get() = CalculoSimetrografo.pontosPreferidos(pontos).values.toList() +
+            pontos.filter { it.tipo.multiplo }.sortedBy { it.ordem }
+
+    /** Um item por ponto exigido pela vista (ou por ponto detectado, se a vista não define). */
+    val itensRevisao: List<ItemRevisao>
+        get() {
+            val efetivos = pontosEfetivos
+            val tipos = slot.pontosNecessarios.ifEmpty { efetivos.map { it.tipo }.distinct() }
+            return tipos.map { t -> ItemRevisao(t, efetivos.filter { it.tipo == t }) }
+        }
+
+    val pendenciasRevisao: Int get() = itensRevisao.count { it.precisaRevisao }
+
     /** Pontos que esta vista exige e que só o profissional pode marcar (Etapa 5). */
     val pontosManuaisPendentes get() = slot.pontosNecessarios
         .filter { !it.detectadoPorIa }

@@ -5,11 +5,14 @@ import androidx.lifecycle.viewModelScope
 import br.com.alinealves.avaliacaopostural.domain.geometry.AjustesSimetrografo
 import br.com.alinealves.avaliacaopostural.domain.geometry.CalculoSimetrografo
 import br.com.alinealves.avaliacaopostural.domain.geometry.Geometria
+import br.com.alinealves.avaliacaopostural.domain.geometry.GuiaMarcacao
 import br.com.alinealves.avaliacaopostural.domain.geometry.Ponto
 import br.com.alinealves.avaliacaopostural.domain.geometry.Simetrografo
 import br.com.alinealves.avaliacaopostural.domain.geometry.TamanhoGrade
+import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnaliseFoto
+import br.com.alinealves.avaliacaopostural.domain.usecase.analise.EditarPontos
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.ObservarAnaliseFoto
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.SalvarAjustesSimetrografo
 import dagger.assisted.Assisted
@@ -36,22 +39,35 @@ sealed interface Ferramenta {
     }
 
     data object Calibracao : Ferramenta
+
+    /** Marcação manual guiada: o próximo toque na foto marca este ponto. */
+    data class MarcarPonto(val tipo: TipoPonto) : Ferramenta
 }
 
-enum class AlvoArraste { PRUMO, TOPO, BASE, INCLINACAO_TOPO, INCLINACAO_BASE }
+sealed interface AlvoArraste {
+    data object Prumo : AlvoArraste
+    data object Topo : AlvoArraste
+    data object Base : AlvoArraste
+    data object InclinacaoTopo : AlvoArraste
+    data object InclinacaoBase : AlvoArraste
+    data class PontoFoto(val pontoId: Long) : AlvoArraste
+}
 
 enum class AvisoSimetrografo { INCLINACAO_LIMITADA, NAO_SALVO }
 
 data class FotoPontosUiState(
     val carregando: Boolean = true,
+    /** Análise com a edição em andamento já aplicada (recálculo ao vivo). */
     val analise: AnaliseFoto? = null,
     val simetrografo: Simetrografo? = null,
     val camadas: Set<Camada> = Camada.entries.toSet(),
     val tamanhoGrade: TamanhoGrade = TamanhoGrade.CINCO_CM,
     val ferramenta: Ferramenta = Ferramenta.Nenhuma,
     val arrastando: AlvoArraste? = null,
-    /** Ponto destacado na foto (tocado na lista). */
+    /** Ponto destacado na foto. */
     val selecionado: TipoPonto? = null,
+    /** Na marcação manual: onde o ponto costuma ficar (normalizado). Só uma sugestão visual. */
+    val guia: Ponto? = null,
     val aviso: AvisoSimetrografo? = null,
 ) {
     val naoEncontrada: Boolean get() = !carregando && analise == null
@@ -64,17 +80,21 @@ private data class Interacao(
     val tamanhoGrade: TamanhoGrade = TamanhoGrade.CINCO_CM,
     val ferramenta: Ferramenta = Ferramenta.Nenhuma,
     val arrastando: AlvoArraste? = null,
+    val movido: Boolean = false,
     val selecionado: TipoPonto? = null,
     val aviso: AvisoSimetrografo? = null,
-    /** Ajustes em edição. null = usar os gravados na foto. */
+    /** Ajustes do simetrógrafo em edição. null = usar os gravados na foto. */
     val ajustes: AjustesSimetrografo? = null,
+    /**
+     * Ponto sendo arrastado (ou recém-solto, até o banco confirmar a nova posição).
+     * Substitui o ponto de mesmo id: tudo é recalculado ao vivo enquanto o dedo se move.
+     */
+    val pontoEmEdicao: PontoAnatomico? = null,
 )
 
 /**
- * Análise de uma foto: pontos detectados + simetrógrafo digital (grade, prumo, níveis,
- * calibração por altura e correção de inclinação).
- *
- * Coordenadas recebidas da tela estão em PIXELS DA IMAGEM ORIGINAL (a tela divide pela escala).
+ * Revisão de uma foto: pontos (arrastar, marcar, confirmar) + simetrógrafo digital.
+ * Coordenadas recebidas da tela estão em PIXELS DA IMAGEM ORIGINAL (a tela já desfez zoom e escala).
  */
 @HiltViewModel(assistedFactory = FotoPontosViewModel.Factory::class)
 class FotoPontosViewModel @AssistedInject constructor(
@@ -82,6 +102,7 @@ class FotoPontosViewModel @AssistedInject constructor(
     @Assisted("slot") private val slot: Int,
     observarAnalise: ObservarAnaliseFoto,
     private val salvarAjustes: SalvarAjustesSimetrografo,
+    private val editarPontos: EditarPontos,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -91,8 +112,14 @@ class FotoPontosViewModel @AssistedInject constructor(
 
     private val interacao = MutableStateFlow(Interacao())
 
-    val state: StateFlow<FotoPontosUiState> = combine(observarAnalise(avaliacaoId, slot), interacao) { analise, i ->
+    val state: StateFlow<FotoPontosUiState> = combine(observarAnalise(avaliacaoId, slot), interacao) { gravada, i ->
+        val analise = gravada?.let { aplicarEdicao(it, i) }
         val ajustes = i.ajustes ?: analise?.fotoComPontos?.foto?.ajustes ?: AjustesSimetrografo()
+        val guia = (i.ferramenta as? Ferramenta.MarcarPonto)?.let { f ->
+            analise?.fotoComPontos?.let { d ->
+                GuiaMarcacao.estimar(f.tipo, d.slot.vista, d.pontos, d.foto.larguraPx, d.foto.alturaPx)
+            }
+        }
         FotoPontosUiState(
             carregando = false,
             analise = analise,
@@ -102,9 +129,19 @@ class FotoPontosViewModel @AssistedInject constructor(
             ferramenta = i.ferramenta,
             arrastando = i.arrastando,
             selecionado = i.selecionado,
+            guia = guia,
             aviso = i.aviso,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FotoPontosUiState())
+
+    /** Aplica o ponto em edição; descarta a edição quando o banco já tem a mesma posição. */
+    private fun aplicarEdicao(a: AnaliseFoto, i: Interacao): AnaliseFoto {
+        val editado = i.pontoEmEdicao ?: return a
+        val pontos = a.fotoComPontos.pontos
+        val gravado = pontos.firstOrNull { it.id == editado.id }
+        if (gravado == null || (gravado.x == editado.x && gravado.y == editado.y && i.arrastando == null)) return a
+        return a.copy(fotoComPontos = a.fotoComPontos.copy(pontos = pontos.map { if (it.id == editado.id) editado else it }))
+    }
 
     // ---------- camadas e visualização ----------
 
@@ -121,12 +158,37 @@ class FotoPontosViewModel @AssistedInject constructor(
 
     fun avisoExibido() = interacao.update { it.copy(aviso = null) }
 
-    // ---------- arraste ----------
+    // ---------- toque e arraste ----------
 
     /**
-     * Decide o que será arrastado a partir do toque.
-     * @param toleranciaPx distância máxima (em pixels da imagem) para "pegar" uma linha.
-     * @return true se algo foi pego.
+     * Toque simples (sem arrastar). Na marcação manual, marca o ponto; senão seleciona o ponto mais
+     * próximo (ou limpa a seleção).
+     */
+    fun tocar(toque: Ponto, toleranciaPx: Double) {
+        val s = state.value
+        val dados = s.analise?.fotoComPontos ?: return
+        val f = s.ferramenta
+        if (f is Ferramenta.MarcarPonto) {
+            if (!s.editavel) return
+            val x = toque.x / dados.foto.larguraPx
+            val y = toque.y / dados.foto.alturaPx
+            viewModelScope.launch {
+                val marcado = editarPontos.marcar(avaliacaoId, slot, f.tipo, x, y, dados.pontos)
+                if (marcado == null) {
+                    interacao.update { it.copy(aviso = AvisoSimetrografo.NAO_SALVO) }
+                } else if (!f.tipo.multiplo) {
+                    avancarMarcacao(depoisDe = f.tipo)
+                }
+            }
+            return
+        }
+        val perto = pontoMaisProximo(toque, toleranciaPx)
+        interacao.update { it.copy(selecionado = perto?.tipo) }
+    }
+
+    /**
+     * Decide o que será arrastado a partir do toque (chamado no instante em que o dedo encosta).
+     * Pontos têm prioridade sobre linhas. @return true se algo foi pego.
      */
     fun iniciarArraste(toque: Ponto, toleranciaPx: Double): Boolean {
         val s = state.value
@@ -134,24 +196,25 @@ class FotoPontosViewModel @AssistedInject constructor(
         if (!s.editavel) return false
         val corrigido = Geometria.paraCorrigido(toque, sim.centro, sim.rotacaoGraus)
 
-        val candidatos = buildList {
-            when (val f = s.ferramenta) {
-                is Ferramenta.Inclinacao -> {
-                    add(AlvoArraste.INCLINACAO_TOPO to toque.distancia(f.topo))
-                    add(AlvoArraste.INCLINACAO_BASE to toque.distancia(f.base))
-                }
-                Ferramenta.Calibracao -> {
-                    sim.topoCabecaY?.let { add(AlvoArraste.TOPO to abs(corrigido.y - it)) }
-                    sim.baseY?.let { add(AlvoArraste.BASE to abs(corrigido.y - it)) }
-                    if (s.visivel(Camada.PRUMO)) add(AlvoArraste.PRUMO to abs(corrigido.x - sim.prumoX))
-                }
-                Ferramenta.Nenhuma ->
-                    if (s.visivel(Camada.PRUMO)) add(AlvoArraste.PRUMO to abs(corrigido.x - sim.prumoX))
-            }
+        val alvo: AlvoArraste? = when (val f = s.ferramenta) {
+            is Ferramenta.Inclinacao -> listOf(
+                AlvoArraste.InclinacaoTopo to toque.distancia(f.topo),
+                AlvoArraste.InclinacaoBase to toque.distancia(f.base),
+            ).filter { it.second <= toleranciaPx * 2 }.minByOrNull { it.second }?.first // alças são alvos menores
+            Ferramenta.Calibracao -> linhaMaisProxima(sim, corrigido, toleranciaPx, comCalibracao = true)
+            Ferramenta.Nenhuma, is Ferramenta.MarcarPonto ->
+                pontoMaisProximo(toque, toleranciaPx)?.let { AlvoArraste.PontoFoto(it.id) }
+                    ?: linhaMaisProxima(sim, corrigido, toleranciaPx, comCalibracao = false)
         }
-        val fator = if (s.ferramenta is Ferramenta.Inclinacao) 2.0 else 1.0 // alças são alvos menores
-        val alvo = candidatos.filter { it.second <= toleranciaPx * fator }.minByOrNull { it.second }?.first
-        interacao.update { it.copy(arrastando = alvo) }
+        val ponto = (alvo as? AlvoArraste.PontoFoto)?.let { a -> s.analise?.fotoComPontos?.pontos?.firstOrNull { it.id == a.pontoId } }
+        interacao.update {
+            it.copy(
+                arrastando = alvo,
+                movido = false,
+                pontoEmEdicao = ponto ?: it.pontoEmEdicao,
+                selecionado = ponto?.tipo ?: it.selecionado,
+            )
+        }
         return alvo != null
     }
 
@@ -164,32 +227,87 @@ class FotoPontosViewModel @AssistedInject constructor(
         val corrigido = Geometria.paraCorrigido(toque, sim.centro, sim.rotacaoGraus)
         val atuais = ajustesAtuais()
         interacao.update { i ->
-            when (alvo) {
-                AlvoArraste.PRUMO -> i.copy(ajustes = atuais.copy(prumoX = (corrigido.x / w).coerceIn(0.0, 1.0)))
-                AlvoArraste.TOPO -> {
-                    val limite = (sim.baseY ?: h) / h - DISTANCIA_MINIMA_TOPO_BASE
-                    i.copy(ajustes = atuais.copy(topoCabecaY = (corrigido.y / h).coerceIn(0.0, limite.coerceAtLeast(0.0))))
+            val novo = when (alvo) {
+                AlvoArraste.Prumo -> i.copy(ajustes = atuais.copy(prumoX = (corrigido.x / w).coerceIn(0.0, 1.0)))
+                AlvoArraste.Topo -> {
+                    val limite = ((sim.baseY ?: h) / h - DISTANCIA_MINIMA_TOPO_BASE).coerceAtLeast(0.0)
+                    i.copy(ajustes = atuais.copy(topoCabecaY = (corrigido.y / h).coerceIn(0.0, limite)))
                 }
-                AlvoArraste.BASE -> {
-                    val limite = (sim.topoCabecaY ?: 0.0) / h + DISTANCIA_MINIMA_TOPO_BASE
-                    i.copy(ajustes = atuais.copy(baseY = (corrigido.y / h).coerceIn(limite.coerceAtMost(1.0), 1.0)))
+                AlvoArraste.Base -> {
+                    val limite = ((sim.topoCabecaY ?: 0.0) / h + DISTANCIA_MINIMA_TOPO_BASE).coerceAtMost(1.0)
+                    i.copy(ajustes = atuais.copy(baseY = (corrigido.y / h).coerceIn(limite, 1.0)))
                 }
-                AlvoArraste.INCLINACAO_TOPO, AlvoArraste.INCLINACAO_BASE -> {
+                AlvoArraste.InclinacaoTopo, AlvoArraste.InclinacaoBase -> {
                     val f = i.ferramenta as? Ferramenta.Inclinacao ?: return@update i
                     val p = Ponto(toque.x.coerceIn(0.0, w), toque.y.coerceIn(0.0, h))
-                    i.copy(ferramenta = if (alvo == AlvoArraste.INCLINACAO_TOPO) f.copy(topo = p) else f.copy(base = p))
+                    i.copy(ferramenta = if (alvo == AlvoArraste.InclinacaoTopo) f.copy(topo = p) else f.copy(base = p))
+                }
+                is AlvoArraste.PontoFoto -> {
+                    val p = i.pontoEmEdicao ?: return@update i
+                    i.copy(pontoEmEdicao = p.copy(x = (toque.x / w).coerceIn(0.0, 1.0), y = (toque.y / h).coerceIn(0.0, 1.0)))
                 }
             }
+            novo.copy(movido = true)
         }
     }
 
     fun finalizarArraste() {
-        val alvo = interacao.value.arrastando
+        val i = interacao.value
+        val alvo = i.arrastando
         interacao.update { it.copy(arrastando = null) }
-        if (alvo == AlvoArraste.PRUMO || alvo == AlvoArraste.TOPO || alvo == AlvoArraste.BASE) persistir(ajustesAtuais())
+        if (!i.movido) return // só encostou: não altera nada (nem a origem do ponto)
+        when (alvo) {
+            AlvoArraste.Prumo, AlvoArraste.Topo, AlvoArraste.Base -> persistir(ajustesAtuais())
+            is AlvoArraste.PontoFoto -> i.pontoEmEdicao?.let { p ->
+                viewModelScope.launch {
+                    val salvo = editarPontos.mover(avaliacaoId, p, p.x, p.y)
+                    interacao.update {
+                        if (salvo == null) it.copy(pontoEmEdicao = null, aviso = AvisoSimetrografo.NAO_SALVO)
+                        else it.copy(pontoEmEdicao = salvo)
+                    }
+                }
+            }
+            else -> Unit
+        }
     }
 
-    // ---------- ferramentas ----------
+    // ---------- revisão de pontos ----------
+
+    fun iniciarMarcacao(tipo: TipoPonto) {
+        if (!state.value.editavel) return
+        interacao.update { it.copy(ferramenta = Ferramenta.MarcarPonto(tipo), selecionado = tipo, camadas = it.camadas + Camada.PONTOS) }
+    }
+
+    /** Pula para o próximo ponto pendente da vista (ou encerra a marcação). */
+    fun proximoPonto() {
+        val atual = (interacao.value.ferramenta as? Ferramenta.MarcarPonto)?.tipo ?: return
+        avancarMarcacao(depoisDe = atual)
+    }
+
+    private fun avancarMarcacao(depoisDe: TipoPonto) {
+        val itens = state.value.analise?.fotoComPontos?.itensRevisao.orEmpty()
+        val indice = itens.indexOfFirst { it.tipo == depoisDe }
+        val proximo = (itens.drop(indice + 1) + itens.take(indice + 1))
+            .firstOrNull { !it.marcado && it.tipo != depoisDe && !it.tipo.multiplo }
+        interacao.update {
+            if (proximo == null) it.copy(ferramenta = Ferramenta.Nenhuma)
+            else it.copy(ferramenta = Ferramenta.MarcarPonto(proximo.tipo), selecionado = proximo.tipo)
+        }
+    }
+
+    fun confirmar(ponto: PontoAnatomico) {
+        viewModelScope.launch {
+            if (editarPontos.confirmar(avaliacaoId, ponto) == null) {
+                interacao.update { it.copy(aviso = AvisoSimetrografo.NAO_SALVO) }
+            }
+        }
+    }
+
+    fun remover(ponto: PontoAnatomico) {
+        viewModelScope.launch { editarPontos.remover(avaliacaoId, ponto) }
+    }
+
+    // ---------- ferramentas do simetrógrafo ----------
 
     fun iniciarInclinacao() {
         val sim = state.value.simetrografo ?: return
@@ -232,6 +350,30 @@ class FotoPontosViewModel @AssistedInject constructor(
     fun restaurarCalibracao() = alterarEPersistir { it.copy(topoCabecaY = null, baseY = null) }
 
     // ---------- internos ----------
+
+    private fun pontoMaisProximo(toque: Ponto, toleranciaPx: Double): PontoAnatomico? {
+        val s = state.value
+        if (!s.visivel(Camada.PONTOS)) return null
+        val dados = s.analise?.fotoComPontos ?: return null
+        val w = dados.foto.larguraPx
+        val h = dados.foto.alturaPx
+        return dados.pontosEfetivos
+            .map { it to Ponto(it.x * w, it.y * h).distancia(toque) }
+            .filter { it.second <= toleranciaPx }
+            .minByOrNull { it.second }
+            ?.first
+    }
+
+    private fun linhaMaisProxima(sim: Simetrografo, corrigido: Ponto, tol: Double, comCalibracao: Boolean): AlvoArraste? {
+        val s = state.value
+        return buildList {
+            if (comCalibracao) {
+                sim.topoCabecaY?.let { add(AlvoArraste.Topo to abs(corrigido.y - it)) }
+                sim.baseY?.let { add(AlvoArraste.Base to abs(corrigido.y - it)) }
+            }
+            if (s.visivel(Camada.PRUMO)) add(AlvoArraste.Prumo to abs(corrigido.x - sim.prumoX))
+        }.filter { it.second <= tol }.minByOrNull { it.second }?.first
+    }
 
     private fun alterarEPersistir(f: (AjustesSimetrografo) -> AjustesSimetrografo) {
         if (!state.value.editavel) return

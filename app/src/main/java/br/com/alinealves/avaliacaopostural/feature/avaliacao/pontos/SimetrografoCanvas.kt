@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import br.com.alinealves.avaliacaopostural.domain.geometry.Ponto
 import br.com.alinealves.avaliacaopostural.domain.geometry.Simetrografo
 import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import kotlin.math.ceil
@@ -45,6 +44,8 @@ fun SimetrografoCanvas(
     mostrarNiveis: Boolean,
     ferramenta: Ferramenta,
     modifier: Modifier = Modifier,
+    /** 1/zoom: mantém a espessura visual das linhas ao ampliar a foto. */
+    escala: Float = 1f,
 ) {
     Canvas(modifier) {
         val k = size.width / sim.larguraPx
@@ -54,22 +55,22 @@ fun SimetrografoCanvas(
 
         clipRect {
             rotate(sim.rotacaoGraus.toFloat(), pivot = centro) {
-                if (mostrarGrade) desenharGrade(sim, k, margem)
+                if (mostrarGrade) desenharGrade(sim, k, margem, escala)
                 if (mostrarNiveis) {
                     sim.linhasHorizontais.forEach { linha ->
                         val y = (linha.y * k).toFloat()
-                        linhaTracejada(CoresSimetrografo.nivel, Offset(-margem, y), Offset(size.width + margem, y))
+                        linhaTracejada(CoresSimetrografo.nivel, Offset(-margem, y), Offset(size.width + margem, y), escala)
                     }
                 }
                 if (ferramenta == Ferramenta.Calibracao) {
                     listOfNotNull(sim.topoCabecaY, sim.baseY).forEach { yPx ->
                         val y = (yPx * k).toFloat()
-                        linhaComContorno(CoresSimetrografo.calibracao, Offset(-margem, y), Offset(size.width + margem, y), 3f)
+                        linhaComContorno(CoresSimetrografo.calibracao, Offset(-margem, y), Offset(size.width + margem, y), 3f, escala)
                     }
                 }
                 if (mostrarPrumo) {
                     val x = (sim.prumoX * k).toFloat()
-                    linhaComContorno(CoresSimetrografo.prumo, Offset(x, -margem), Offset(x, size.height + margem), 3f)
+                    linhaComContorno(CoresSimetrografo.prumo, Offset(x, -margem), Offset(x, size.height + margem), 3f, escala)
                 }
             }
 
@@ -79,15 +80,15 @@ fun SimetrografoCanvas(
                 sim.linhasHorizontais.forEach { linha ->
                     val d = porTipo[linha.tipoD] ?: return@forEach
                     val e = porTipo[linha.tipoE] ?: return@forEach
-                    linhaComContorno(CoresSimetrografo.nivel, naTela(d, size.width, size.height), naTela(e, size.width, size.height), 2.5f)
+                    linhaComContorno(CoresSimetrografo.nivel, naTela(d, size.width, size.height), naTela(e, size.width, size.height), 2.5f, escala)
                 }
             }
 
             if (ferramenta is Ferramenta.Inclinacao) {
                 val t = Offset((ferramenta.topo.x * k).toFloat(), (ferramenta.topo.y * k).toFloat())
                 val b = Offset((ferramenta.base.x * k).toFloat(), (ferramenta.base.y * k).toFloat())
-                linhaComContorno(CoresSimetrografo.inclinacao, t, b, 3f)
-                listOf(t, b).forEach { alca(it) }
+                linhaComContorno(CoresSimetrografo.inclinacao, t, b, 3f, escala)
+                listOf(t, b).forEach { alca(it, escala) }
             }
         }
     }
@@ -96,13 +97,13 @@ fun SimetrografoCanvas(
 private fun naTela(p: PontoAnatomico, largura: Float, altura: Float) =
     Offset((p.x * largura).toFloat(), (p.y * altura).toFloat())
 
-private fun DrawScope.desenharGrade(sim: Simetrografo, k: Float, margem: Float) {
+private fun DrawScope.desenharGrade(sim: Simetrografo, k: Float, margem: Float, e: Float) {
     val lado = (sim.ladoQuadradoPx * k).toFloat()
-    if (lado < MENOR_QUADRADO_DP.dp.toPx()) return // quadrados minúsculos viram ruído
+    if (lado < MENOR_QUADRADO_DP.dp.toPx() * e) return // quadrados minúsculos viram ruído
     val origem = sim.origemGrade
     val ox = (origem.x * k).toFloat()
     val oy = (origem.y * k).toFloat()
-    val espessura = 1.dp.toPx()
+    val espessura = 1.dp.toPx() * e
 
     val xIni = ox - ceil((ox + margem) / lado) * lado
     val xFim = size.width + margem
@@ -120,29 +121,24 @@ private fun DrawScope.desenharGrade(sim: Simetrografo, k: Float, margem: Float) 
     }
 }
 
-private fun DrawScope.linhaComContorno(cor: Color, a: Offset, b: Offset, espessuraDp: Float) {
-    drawLine(CoresSimetrografo.contorno, a, b, (espessuraDp + 2).dp.toPx(), cap = StrokeCap.Round)
-    drawLine(cor, a, b, espessuraDp.dp.toPx(), cap = StrokeCap.Round)
+private fun DrawScope.linhaComContorno(cor: Color, a: Offset, b: Offset, espessuraDp: Float, e: Float) {
+    drawLine(CoresSimetrografo.contorno, a, b, (espessuraDp + 2).dp.toPx() * e, cap = StrokeCap.Round)
+    drawLine(cor, a, b, espessuraDp.dp.toPx() * e, cap = StrokeCap.Round)
 }
 
-private fun DrawScope.linhaTracejada(cor: Color, a: Offset, b: Offset) {
+private fun DrawScope.linhaTracejada(cor: Color, a: Offset, b: Offset, e: Float) {
     drawLine(
         cor, a, b,
-        strokeWidth = 1.5.dp.toPx(),
-        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+        strokeWidth = 1.5.dp.toPx() * e,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx() * e, 6.dp.toPx() * e)),
     )
 }
 
-private fun DrawScope.alca(centro: Offset) {
-    drawCircle(CoresSimetrografo.contorno, 13.dp.toPx(), centro)
-    drawCircle(CoresSimetrografo.inclinacao, 11.dp.toPx(), centro, style = Stroke(3.dp.toPx()))
-    drawCircle(CoresSimetrografo.inclinacao, 4.dp.toPx(), centro)
+private fun DrawScope.alca(centro: Offset, e: Float) {
+    drawCircle(CoresSimetrografo.contorno, 13.dp.toPx() * e, centro)
+    drawCircle(CoresSimetrografo.inclinacao, 11.dp.toPx() * e, centro, style = Stroke(3.dp.toPx() * e))
+    drawCircle(CoresSimetrografo.inclinacao, 4.dp.toPx() * e, centro)
 }
 
-/** Converte toque na tela para pixels da imagem. */
-fun telaParaImagem(toque: Offset, larguraTela: Float, larguraImagemPx: Int): Ponto {
-    val k = larguraTela / larguraImagemPx
-    return Ponto((toque.x / k).toDouble(), (toque.y / k).toDouble())
-}
 
 private const val MENOR_QUADRADO_DP = 4

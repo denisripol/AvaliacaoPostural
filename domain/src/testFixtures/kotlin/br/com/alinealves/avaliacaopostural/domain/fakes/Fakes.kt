@@ -143,7 +143,9 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
         if (atual == null || atual.id != foto.id || atual.caminhoArquivo != foto.caminhoArquivo) return false
         fotos.update { it + ((foto.avaliacaoId to foto.slot) to foto) }
         val mantidos = pontos.value[foto.id].orEmpty().filter { it.origem != OrigemPonto.IA }
-        pontos.update { it + (foto.id to (mantidos + pontosIa)) }
+        // Como o banco: cada ponto inserido ganha um id novo.
+        val inseridos = pontosIa.map { it.copy(id = proximoPontoId++, fotoId = foto.id) }
+        pontos.update { it + (foto.id to (mantidos + inseridos)) }
         return true
     }
 
@@ -159,6 +161,22 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
             ))
         }
         return true
+    }
+
+    private var proximoPontoId = 1_000L
+
+    override suspend fun salvarPonto(ponto: PontoAnatomico): Long {
+        val id = if (ponto.id == 0L) proximoPontoId++ else ponto.id
+        val salvo = ponto.copy(id = id)
+        pontos.update { m ->
+            val lista = m[ponto.fotoId].orEmpty().filter { it.id != id } + salvo
+            m + (ponto.fotoId to lista)
+        }
+        return id
+    }
+
+    override suspend fun removerPonto(pontoId: Long) {
+        pontos.update { m -> m.mapValues { (_, lista) -> lista.filter { it.id != pontoId } } }
     }
 
     /** Simula ON DELETE CASCADE: pontos de fotos que não existem mais somem. */

@@ -69,6 +69,14 @@ class AvaliacaoRepositoryImpl @Inject constructor(
             baseY = foto.baseY,
         ) > 0
 
+    override suspend fun salvarPonto(ponto: PontoAnatomico): Long {
+        val retorno = dao.upsertPonto(ponto.paraEntity())
+        // @Upsert retorna -1 quando atualiza uma linha existente.
+        return if (ponto.id != 0L) ponto.id else retorno
+    }
+
+    override suspend fun removerPonto(pontoId: Long) = dao.removerPonto(pontoId)
+
     private companion object {
         val conversores = Converters()
     }

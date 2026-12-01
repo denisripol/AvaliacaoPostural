@@ -125,6 +125,20 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   faz hit-test no sistema corrigido (tolerância 24 dp). Ferramentas: Inclinação (linha verde com 2 alças) e Calibração
   (linhas roxas topo/base). Zoom/pan e arrastar pontos ficam para a Etapa 5.
 
+## Revisão de pontos (Etapa 5)
+- `EditarPontos` (domain): mover (IA → AJUSTADO), confirmar (IA → AJUSTADO sem mover), marcar (MANUAL; tipo simples
+  move o existente em vez de duplicar; PROCESSO_ESPINHOSO acumula com `ordem`), remover (só MANUAL). Tudo bloqueado se APROVADA.
+- Decisão: "confirmar ponto de baixa confiança" = origem AJUSTADO (revisado pelo profissional). `pontoBaixaConfianca`
+  só vale para origem IA, então confirmar desbloqueia a conclusão (seção 8).
+- `FotoComPontos.pontosEfetivos` (um por tipo, profissional > IA, + todos da coluna) é o que se desenha e mede.
+  `itensRevisao`/`pendenciasRevisao` = pontos exigidos pela vista ainda não marcados ou com baixa confiança.
+- Reanálise não recria ponto da IA para tipo já revisado (`AnalisarFoto` filtra).
+- `GuiaMarcacao.estimar` (domain, REVISAR proporções): círculo tracejado "costuma ficar aqui" na marcação manual; nunca gravado.
+- Tela: gesto único em `AreaFoto` (1 dedo em ponto/linha = arrasta; vazio/2 dedos = zoom/pan; toque = seleciona ou marca).
+  `EstadoZoom` (puro, testado) com graphicsLayer(transformOrigin 0,0); desenhos usam `escala = 1/zoom` para manter espessura.
+  VM aplica `pontoEmEdicao` sobre os dados → simetrógrafo e itens recalculam ao vivo durante o arraste.
+  Encostar sem mover não grava nada (flag `movido`).
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
@@ -132,5 +146,6 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Pendências com o cliente: slots 6–8 do protocolo (hoje "Foto adicional", vista OUTRA); revisão jurídica do texto do termo;
   calibrar limiares de brilho/nitidez com fotos reais; medir tempo de 8 fotos num aparelho intermediário.
 - Etapa 4 concluída (2026-12-01): simetrógrafo digital completo (grade, prumo arrastável, níveis, calibração, inclinação).
-- Ainda não validado em aparelho real (Etapas 2–4): o usuário não reportou testes no dispositivo.
-- Próxima: Etapa 5 (revisão: pontos arrastáveis, marcação manual guiada, zoom/pan, recálculo ao vivo).
+- Etapa 5 concluída (2026-12-01): pontos arrastáveis, marcação manual guiada, confirmar/remover, zoom/pan, recálculo ao vivo.
+- Ainda não validado em aparelho real (Etapas 2–5): o usuário não reportou testes no dispositivo.
+- Próxima: Etapa 5.1 (recorte de segmentos com ImageSegmenter, laço, camadas, espelhar; seção 5A).

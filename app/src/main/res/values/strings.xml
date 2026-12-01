@@ -133,14 +133,42 @@
     <string name="fotos_falha_analise">Foto %1$d: não foi possível analisar. Tente \"Analisar novamente\".</string>
 
     <!-- Pontos detectados -->
-    <string name="pontos_legenda_baixa">Confiança baixa</string>
     <string name="pontos_aviso_ia">Pontos da IA são aproximados e serão revisados pelo profissional. Ombro e quadril indicam o centro da articulação, não o acrômio nem a EIAS.</string>
-    <string name="pontos_ia_titulo">Aproximados por IA</string>
-    <string name="pontos_manuais_titulo">A marcar pelo profissional</string>
-    <string name="pontos_manual_pendente">A IA não detecta este ponto; ele será marcado manualmente na revisão.</string>
     <string name="pontos_nenhum">Nenhuma pessoa detectada nesta foto.</string>
     <string name="pontos_confianca">Confiança %1$d%%</string>
     <string name="pontos_confianca_fora">Confiança %1$d%% · fora da foto</string>
+
+    <!-- Revisão de pontos -->
+    <string name="revisao_titulo_ok">Pontos da vista: todos revisados</string>
+    <plurals name="revisao_titulo_pendencias">
+        <item quantity="one">Pontos da vista: %d pendência</item>
+        <item quantity="many">Pontos da vista: %d pendências</item>
+        <item quantity="other">Pontos da vista: %d pendências</item>
+    </plurals>
+    <plurals name="revisao_coluna">
+        <item quantity="one">%d ponto marcado</item>
+        <item quantity="many">%d pontos marcados</item>
+        <item quantity="other">%d pontos marcados</item>
+    </plurals>
+    <string name="revisao_nao_detectado">A IA não detectou. Marque manualmente.</string>
+    <string name="revisao_a_marcar">A marcar pelo profissional</string>
+    <string name="revisao_marcado">Marcado pelo profissional</string>
+    <string name="revisao_ajustado">Revisado pelo profissional</string>
+    <string name="revisao_confirmar">Confirmar</string>
+    <string name="revisao_marcar">Marcar</string>
+    <string name="revisao_remover">Remover ponto</string>
+    <string name="revisao_pular">Pular</string>
+    <string name="revisao_marcar_instrucao">Toque na foto onde fica: %1$s.</string>
+    <string name="zoom_ajustar">1×</string>
+    <string name="sim_titulo">Simetrógrafo</string>
+
+    <string name="dica_c7">Vértebra mais saliente na base do pescoço, entre os ombros. O círculo tracejado mostra a região provável.</string>
+    <string name="dica_eias">Saliência óssea na frente da pelve, logo abaixo da cintura e acima da virilha. O círculo mostra a região provável.</string>
+    <string name="dica_eips">\"Covinhas\" na parte de trás da pelve, acima dos glúteos. O círculo mostra a região provável.</string>
+    <string name="dica_escapula">Ponta de baixo da escápula, nas costas, mais ou menos na altura da 7ª vértebra torácica. O círculo mostra a região provável.</string>
+    <string name="dica_processos">Toque em cada processo espinhoso de cima para baixo. Toque em \"Concluir\" ao terminar.</string>
+    <string name="dica_adams">Ponto mais alto do tronco deste lado, com o aluno inclinado para a frente.</string>
+    <string name="dica_ia">Toque onde o ponto deve ficar; ele substitui a posição estimada pela IA.</string>
 
     <!-- Simetrógrafo -->
     <string name="camada_grade">Grade</string>

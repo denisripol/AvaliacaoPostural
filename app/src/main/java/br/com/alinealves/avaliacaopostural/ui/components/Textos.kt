@@ -121,6 +121,18 @@ object Textos {
         TipoPonto.TRONCO_ADAMS_E -> R.string.ponto_tronco_adams_e
     }
 
+    /** Dica de "onde costuma ficar" para pontos que a IA não detecta. */
+    @StringRes
+    fun dicaPonto(tipo: TipoPonto): Int? = when (tipo) {
+        TipoPonto.C7 -> R.string.dica_c7
+        TipoPonto.EIAS_D, TipoPonto.EIAS_E -> R.string.dica_eias
+        TipoPonto.EIPS_D, TipoPonto.EIPS_E -> R.string.dica_eips
+        TipoPonto.ESCAPULA_ANGULO_INFERIOR_D, TipoPonto.ESCAPULA_ANGULO_INFERIOR_E -> R.string.dica_escapula
+        TipoPonto.PROCESSO_ESPINHOSO -> R.string.dica_processos
+        TipoPonto.TRONCO_ADAMS_D, TipoPonto.TRONCO_ADAMS_E -> R.string.dica_adams
+        else -> if (tipo.detectadoPorIa) R.string.dica_ia else null
+    }
+
     @StringRes
     fun falha(motivo: FalhaImportacaoFoto.Motivo): Int = when (motivo) {
         FalhaImportacaoFoto.Motivo.ARQUIVO_ILEGIVEL -> R.string.falha_ilegivel

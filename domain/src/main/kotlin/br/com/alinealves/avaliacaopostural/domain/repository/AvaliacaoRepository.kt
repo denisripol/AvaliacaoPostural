@@ -49,4 +49,9 @@ interface AvaliacaoRepository {
      * @return false se a foto não existe mais ou foi trocada (arquivo diferente).
      */
     suspend fun salvarAjustesSimetrografo(foto: FotoAvaliacao): Boolean
+
+    /** Insere (id == 0) ou atualiza um ponto. Retorna o id. */
+    suspend fun salvarPonto(ponto: PontoAnatomico): Long
+
+    suspend fun removerPonto(pontoId: Long)
 }

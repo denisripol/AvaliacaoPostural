@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.Upsert
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoComTotalFotos
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.FotoAvaliacaoEntity
@@ -102,6 +103,12 @@ interface AvaliacaoDao {
 
     @Insert
     suspend fun inserirPontos(pontos: List<PontoAnatomicoEntity>)
+
+    @Upsert
+    suspend fun upsertPonto(ponto: PontoAnatomicoEntity): Long
+
+    @Query("DELETE FROM ponto_anatomico WHERE id = :pontoId")
+    suspend fun removerPonto(pontoId: Long)
 
     @Transaction
     suspend fun salvarAnalise(
