@@ -147,6 +147,20 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
         return true
     }
 
+    override suspend fun salvarAjustesSimetrografo(foto: FotoAvaliacao): Boolean {
+        val atual = fotos.value[foto.avaliacaoId to foto.slot]
+        if (atual == null || atual.id != foto.id || atual.caminhoArquivo != foto.caminhoArquivo) return false
+        fotos.update {
+            it + ((foto.avaliacaoId to foto.slot) to atual.copy(
+                rotacaoCorrecao = foto.rotacaoCorrecao,
+                linhaPrumoX = foto.linhaPrumoX,
+                topoCabecaY = foto.topoCabecaY,
+                baseY = foto.baseY,
+            ))
+        }
+        return true
+    }
+
     /** Simula ON DELETE CASCADE: pontos de fotos que não existem mais somem. */
     private fun cascataPontos() {
         val ids = fotos.value.values.map { it.id }.toSet()

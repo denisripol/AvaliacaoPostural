@@ -24,6 +24,14 @@ object Textos {
 
     fun data(data: LocalDate): String = data.format(formatoData)
 
+    /** Uma casa decimal fixa, pt-BR: 3.0 → "3,0"; -1.25 → "-1,3". */
+    fun umaCasa(valor: Double): String =
+        NumberFormat.getNumberInstance(LOCALE_BR).apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 1
+            isGroupingUsed = false
+        }.format(valor)
+
     /** 172.0 → "172"; 72.5 → "72,5". */
     fun decimal(valor: Double): String =
         NumberFormat.getNumberInstance(LOCALE_BR).apply {

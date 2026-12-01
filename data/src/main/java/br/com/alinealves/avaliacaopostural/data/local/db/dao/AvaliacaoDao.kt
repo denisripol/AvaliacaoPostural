@@ -80,6 +80,23 @@ interface AvaliacaoDao {
         modeloPose: String?,
     ): Int
 
+    /** Só grava se a foto ainda é a mesma (mesmo id e mesmo arquivo). Retorna linhas afetadas. */
+    @Query(
+        """
+        UPDATE foto_avaliacao
+        SET rotacao_correcao = :rotacao, linha_prumo_x = :prumoX, topo_cabeca_y = :topoY, base_y = :baseY
+        WHERE id = :fotoId AND caminho_arquivo = :caminho
+        """
+    )
+    suspend fun atualizarSimetrografo(
+        fotoId: Long,
+        caminho: String,
+        rotacao: Double,
+        prumoX: Double?,
+        topoY: Double?,
+        baseY: Double?,
+    ): Int
+
     @Query("DELETE FROM ponto_anatomico WHERE foto_id = :fotoId AND origem = 'IA'")
     suspend fun removerPontosIa(fotoId: Long)
 

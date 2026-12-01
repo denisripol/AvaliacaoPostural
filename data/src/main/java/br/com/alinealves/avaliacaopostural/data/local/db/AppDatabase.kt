@@ -20,6 +20,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
  * v1: aluno, profissional
  * v2: avaliacao, foto_avaliacao (Etapa 2)
  * v3: ponto_anatomico; foto_avaliacao.analisada_em e modelo_pose (Etapa 3)
+ * v4: foto_avaliacao.linha_prumo_x, topo_cabeca_y, base_y (simetrógrafo, Etapa 4)
  */
 @Database(
     entities = [
@@ -29,11 +30,12 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
         FotoAvaliacaoEntity::class,
         PontoAnatomicoEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @TypeConverters(Converters::class)

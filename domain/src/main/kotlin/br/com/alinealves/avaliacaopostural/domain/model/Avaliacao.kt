@@ -1,5 +1,6 @@
 package br.com.alinealves.avaliacaopostural.domain.model
 
+import br.com.alinealves.avaliacaopostural.domain.geometry.AjustesSimetrografo
 import java.time.Instant
 
 enum class StatusAvaliacao { RASCUNHO, EM_REVISAO, APROVADA }
@@ -59,8 +60,18 @@ data class FotoAvaliacao(
     val analisadaEm: Instant? = null,
     /** Versão do modelo de pose usado; vai para o laudo. */
     val modeloPose: String? = null,
+    /** Simetrógrafo: posições ajustadas pelo profissional (normalizadas, sistema corrigido). null = automático. */
+    val linhaPrumoX: Double? = null,
+    val topoCabecaY: Double? = null,
+    val baseY: Double? = null,
 ) {
     val analisada: Boolean get() = analisadaEm != null
+
+    val ajustes: AjustesSimetrografo
+        get() = AjustesSimetrografo(rotacaoCorrecao, linhaPrumoX, topoCabecaY, baseY)
+
+    fun comAjustes(a: AjustesSimetrografo) =
+        copy(rotacaoCorrecao = a.rotacaoGraus, linhaPrumoX = a.prumoX, topoCabecaY = a.topoCabecaY, baseY = a.baseY)
 }
 
 /**

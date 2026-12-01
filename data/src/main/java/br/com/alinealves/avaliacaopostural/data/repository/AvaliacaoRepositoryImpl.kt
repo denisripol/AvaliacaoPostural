@@ -59,6 +59,16 @@ class AvaliacaoRepositoryImpl @Inject constructor(
             pontosIa = pontosIa.map { it.paraEntity() },
         )
 
+    override suspend fun salvarAjustesSimetrografo(foto: FotoAvaliacao): Boolean =
+        dao.atualizarSimetrografo(
+            fotoId = foto.id,
+            caminho = foto.caminhoArquivo,
+            rotacao = foto.rotacaoCorrecao,
+            prumoX = foto.linhaPrumoX,
+            topoY = foto.topoCabecaY,
+            baseY = foto.baseY,
+        ) > 0
+
     private companion object {
         val conversores = Converters()
     }
@@ -127,6 +137,9 @@ internal fun FotoAvaliacaoEntity.paraDominio() = FotoAvaliacao(
     importadaEm = importadaEm,
     analisadaEm = analisadaEm,
     modeloPose = modeloPose,
+    linhaPrumoX = linhaPrumoX,
+    topoCabecaY = topoCabecaY,
+    baseY = baseY,
 )
 
 internal fun FotoAvaliacao.paraEntity() = FotoAvaliacaoEntity(
@@ -142,4 +155,7 @@ internal fun FotoAvaliacao.paraEntity() = FotoAvaliacaoEntity(
     importadaEm = importadaEm,
     analisadaEm = analisadaEm,
     modeloPose = modeloPose,
+    linhaPrumoX = linhaPrumoX,
+    topoCabecaY = topoCabecaY,
+    baseY = baseY,
 )

@@ -63,6 +63,9 @@ data class FotoAvaliacaoEntity(
     @ColumnInfo(name = "importada_em") val importadaEm: Instant,
     @ColumnInfo(name = "analisada_em") val analisadaEm: Instant? = null,
     @ColumnInfo(name = "modelo_pose") val modeloPose: String? = null,
+    @ColumnInfo(name = "linha_prumo_x") val linhaPrumoX: Double? = null,
+    @ColumnInfo(name = "topo_cabeca_y") val topoCabecaY: Double? = null,
+    @ColumnInfo(name = "base_y") val baseY: Double? = null,
 )
 
 @Entity(

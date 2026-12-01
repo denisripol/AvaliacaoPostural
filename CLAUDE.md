@@ -109,10 +109,28 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Log de tempo da detecção: tag `AvaliacaoPose` no logcat.
 - APK debug ~100 MB (libs nativas do MediaPipe para 4 ABIs); publicar como App Bundle.
 
+## Simetrógrafo (Etapa 4)
+- Geometria pura em `domain/geometry`: `Ponto` (PIXELS da imagem, y para baixo), `Geometria.girar` (horário = convenção
+  do Canvas), `anguloDaVertical`, `paraCorrigido`/`doCorrigido`. Sempre calcular ângulos em pixels, nunca em 0–1.
+- "Sistema corrigido" = imagem girada por −rotacaoCorrecao em torno do centro; nele a vertical real é o eixo y.
+  A foto NÃO é girada na tela: o canvas do simetrógrafo é girado por +rotação. Medidas (Etapa 6) usam pontos corrigidos.
+- `CalculoSimetrografo.calcular(...)`: prumo pela regra da vista (tornozelos/calcanhares/à frente do tornozelo/linha
+  média), topo da cabeça estimado (olhos − 0,5 × olhos→ombros), base = ponto mais baixo dos pés,
+  `px/cm = (base − topo) / altura_cm`, grade 5/10 cm alinhada ao prumo e à base, níveis D/E nas vistas frontais
+  (pelve usa EIAS/EIPS manuais se existirem). Pontos MANUAL/AJUSTADO têm prioridade sobre IA.
+  Constantes REVISAR: FATOR_TOPO_CABECA, FATOR_ANTERIOR_MALEOLO. Inclinação limitada a ±15°.
+- Ajustes persistidos na foto (Room v4, normalizados no sistema corrigido; null = automático):
+  rotacao_correcao, linha_prumo_x, topo_cabeca_y, base_y.
+- Tela `FotoPontosScreen` (simetrógrafo + pontos): VM recebe toques em pixels da imagem (`telaParaImagem`),
+  faz hit-test no sistema corrigido (tolerância 24 dp). Ferramentas: Inclinação (linha verde com 2 alças) e Calibração
+  (linhas roxas topo/base). Zoom/pan e arrastar pontos ficam para a Etapa 5.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
 - Etapa 3 concluída (2026-12-01): MediaPipe no aparelho, controle de qualidade automático, pontos desenhados sobre a foto.
 - Pendências com o cliente: slots 6–8 do protocolo (hoje "Foto adicional", vista OUTRA); revisão jurídica do texto do termo;
   calibrar limiares de brilho/nitidez com fotos reais; medir tempo de 8 fotos num aparelho intermediário.
-- Próxima: Etapa 4 (simetrógrafo: grade, linha de prumo, linhas horizontais, calibração por altura, correção de inclinação).
+- Etapa 4 concluída (2026-12-01): simetrógrafo digital completo (grade, prumo arrastável, níveis, calibração, inclinação).
+- Ainda não validado em aparelho real (Etapas 2–4): o usuário não reportou testes no dispositivo.
+- Próxima: Etapa 5 (revisão: pontos arrastáveis, marcação manual guiada, zoom/pan, recálculo ao vivo).

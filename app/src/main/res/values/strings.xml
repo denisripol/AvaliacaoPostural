@@ -128,14 +128,11 @@
 
     <string name="fotos_analisando">Analisando…</string>
     <string name="fotos_slot_pendente">Não analisada</string>
-    <string name="fotos_ver_pontos">Ver pontos detectados</string>
+    <string name="fotos_ver_pontos">Abrir simetrógrafo e pontos</string>
     <string name="fotos_reanalisar">Analisar novamente</string>
     <string name="fotos_falha_analise">Foto %1$d: não foi possível analisar. Tente \"Analisar novamente\".</string>
 
     <!-- Pontos detectados -->
-    <string name="pontos_mostrar">Pontos</string>
-    <string name="pontos_esqueleto">Linhas</string>
-    <string name="pontos_legenda_ok">≥ 60%</string>
     <string name="pontos_legenda_baixa">Confiança baixa</string>
     <string name="pontos_aviso_ia">Pontos da IA são aproximados e serão revisados pelo profissional. Ombro e quadril indicam o centro da articulação, não o acrômio nem a EIAS.</string>
     <string name="pontos_ia_titulo">Aproximados por IA</string>
@@ -144,6 +141,41 @@
     <string name="pontos_nenhum">Nenhuma pessoa detectada nesta foto.</string>
     <string name="pontos_confianca">Confiança %1$d%%</string>
     <string name="pontos_confianca_fora">Confiança %1$d%% · fora da foto</string>
+
+    <!-- Simetrógrafo -->
+    <string name="camada_grade">Grade</string>
+    <string name="camada_prumo">Prumo</string>
+    <string name="camada_niveis">Níveis</string>
+    <string name="camada_pontos">Pontos</string>
+    <string name="camada_esqueleto">Linhas</string>
+    <string name="sim_grade_cm">%1$d cm</string>
+    <string name="sim_grade_pequena">Grade pequena</string>
+    <string name="sim_grade_grande">Grade grande</string>
+    <string name="sim_escala_calibrada">Escala: cada quadrado = %1$d cm (calibrado pela altura de %2$s cm).</string>
+    <string name="sim_escala_indisponivel">Sem calibração: topo da cabeça ou pés não identificados. Use \"Calibrar altura\".</string>
+    <string name="sim_escala_nao_se_aplica">Esta vista não usa calibração por altura; a grade tem tamanho fixo.</string>
+    <string name="sim_prumo_auto">Linha de prumo automática: %1$s.</string>
+    <string name="sim_prumo_manual">Linha de prumo ajustada pelo profissional.</string>
+    <string name="sim_prumo_centro">Linha de prumo no centro da imagem (referência não detectada). Arraste para posicionar.</string>
+    <string name="regra_prumo_maleolos">ponto médio entre os tornozelos (aprox. maléolos mediais)</string>
+    <string name="regra_prumo_calcanhares">ponto médio entre os calcanhares</string>
+    <string name="regra_prumo_lateral">ligeiramente à frente do tornozelo</string>
+    <string name="regra_prumo_coluna">linha média da coluna</string>
+    <string name="regra_prumo_nenhuma">sem regra para esta vista</string>
+    <string name="sim_restaurar">Restaurar automático</string>
+    <string name="sim_zerar">Zerar</string>
+    <string name="sim_aplicar">Aplicar</string>
+    <string name="sim_concluir">Concluir</string>
+    <string name="sim_inclinacao_atual">Correção de inclinação: %1$s°</string>
+    <string name="sim_corrigir_inclinacao">Corrigir inclinação</string>
+    <string name="sim_inclinacao_instrucao">Arraste as pontas da linha verde sobre algo vertical na foto (batente de porta, quina de parede).</string>
+    <string name="sim_inclinacao_rascunho">Inclinação medida: %1$s°</string>
+    <string name="sim_inclinacao_limitada">A correção máxima é de 15°. Se a foto estiver mais torta, é melhor refazê-la.</string>
+    <string name="sim_calibrar">Calibrar altura</string>
+    <string name="sim_calibrar_instrucao">Arraste as linhas roxas até o topo da cabeça e a sola dos pés.</string>
+    <string name="sim_topo_estimado">O topo da cabeça foi estimado a partir dos olhos e ombros; confira.</string>
+    <string name="sim_somente_leitura">Avaliação aprovada: somente visualização.</string>
+    <string name="sim_nao_salvo">Não foi possível salvar o ajuste (a foto foi trocada ou a avaliação está aprovada).</string>
 
     <string name="ponto_nariz">Nariz</string>
     <string name="ponto_olho_d">Olho direito</string>

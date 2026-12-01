@@ -43,4 +43,10 @@ interface AvaliacaoRepository {
      *   (o arquivo não é mais [FotoAvaliacao.caminhoArquivo]); nada é gravado nesse caso.
      */
     suspend fun salvarAnalise(foto: FotoAvaliacao, pontosIa: List<PontoAnatomico>): Boolean
+
+    /**
+     * Grava inclinação, prumo, topo e base do simetrógrafo da foto.
+     * @return false se a foto não existe mais ou foi trocada (arquivo diferente).
+     */
+    suspend fun salvarAjustesSimetrografo(foto: FotoAvaliacao): Boolean
 }
