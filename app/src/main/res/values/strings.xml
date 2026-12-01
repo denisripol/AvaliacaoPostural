@@ -372,4 +372,70 @@
     <string name="classificacao_leve">Leve</string>
     <string name="classificacao_moderado">Moderado</string>
     <string name="classificacao_acentuado">Acentuado</string>
+
+    <!-- Conclusão e aprovação (Etapa 7) -->
+    <string name="conclusao_abrir">Conclusão e aprovação</string>
+    <string name="conclusao_titulo">Conclusão e aprovação</string>
+    <string name="conclusao_itens">Itens da conclusão</string>
+    <string name="conclusao_itens_ajuda">Aceite, edite ou remova cada achado sugerido. Só os itens aceitos ou editados entram no texto.</string>
+    <string name="conclusao_sem_itens">Nenhum achado sugerido. Você pode adicionar observações e escrever a conclusão.</string>
+    <plurals name="conclusao_pendentes">
+        <item quantity="one">%d item aguarda sua decisão</item>
+        <item quantity="many">%d itens aguardam sua decisão</item>
+        <item quantity="other">%d itens aguardam sua decisão</item>
+    </plurals>
+    <string name="conclusao_aceitar">Aceitar</string>
+    <string name="conclusao_editar">Editar</string>
+    <string name="conclusao_remover">Remover</string>
+    <string name="conclusao_desfazer">Desfazer</string>
+    <string name="conclusao_status_sugerido">Sugerido</string>
+    <string name="conclusao_status_aceito">Aceito</string>
+    <string name="conclusao_status_editado">Editado</string>
+    <string name="conclusao_status_removido">Removido</string>
+    <string name="conclusao_tipo_padrao">Padrão sugerido</string>
+    <string name="conclusao_tipo_observacao">Observação do profissional</string>
+    <string name="conclusao_desatualizado">A sugestão mudou depois da sua decisão (pontos alterados). Revise de novo.</string>
+    <string name="conclusao_bloqueado_remover">Confirme o ponto na foto para poder aceitar, ou remova o achado.</string>
+    <string name="conclusao_sugestao_original">Sugestão: %1$s</string>
+    <string name="conclusao_adicionar_observacao">Adicionar observação</string>
+    <string name="conclusao_editar_titulo">Editar achado</string>
+    <string name="conclusao_observacao_titulo">Observação do profissional</string>
+    <string name="conclusao_texto_campo">Texto</string>
+    <string name="conclusao_salvar">Salvar</string>
+
+    <string name="conclusao_texto_titulo">Texto da conclusão</string>
+    <string name="conclusao_texto_ajuda">Gerado a partir dos itens aceitos; você pode editar livremente. Use "observa-se", "sugere", "compatível com". As alterações são salvas automaticamente.</string>
+    <string name="conclusao_gerar">Gerar a partir dos itens</string>
+    <string name="conclusao_substituir_titulo">Substituir o texto?</string>
+    <string name="conclusao_substituir_texto">O texto atual será trocado pelo gerado a partir dos itens aceitos. As edições feitas no texto serão perdidas.</string>
+    <string name="conclusao_substituir">Substituir</string>
+
+    <string name="conclusao_aprovacao_titulo">Aprovação</string>
+    <string name="conclusao_profissional">Responsável: %1$s · %2$s</string>
+    <string name="conclusao_configurar_perfil">Configurar perfil</string>
+    <string name="conclusao_pronta">Tudo revisado. A avaliação pode ser aprovada.</string>
+    <string name="conclusao_aprovar">Aprovar avaliação</string>
+    <string name="conclusao_aprovar_titulo">Aprovar a avaliação?</string>
+    <string name="conclusao_aprovar_texto">Você, %1$s (%2$s), confirma que revisou os pontos, as medidas e a conclusão. Depois de aprovada, a avaliação não poderá mais ser alterada.</string>
+    <string name="conclusao_aprovada">Avaliação aprovada.</string>
+    <string name="conclusao_nao_salvo">Não foi possível salvar. A avaliação pode já ter sido aprovada.</string>
+    <string name="conclusao_aprovada_info">Aprovada em %1$s por %2$s (%3$s).</string>
+    <string name="conclusao_versoes">Versões: app %1$s · regras %2$s</string>
+    <string name="conclusao_mudou_ao_aprovar">Os dados mudaram antes da aprovação. Confira as pendências abaixo.</string>
+
+    <string name="pendencia_ja_aprovada">A avaliação já está aprovada.</string>
+    <string name="pendencia_sem_profissional">Preencha o perfil do profissional (nome e número de registro).</string>
+    <string name="pendencia_sem_fotos">Carregue ao menos uma foto.</string>
+    <string name="pendencia_conclusao_vazia">Escreva ou gere o texto da conclusão.</string>
+    <string name="pendencia_termo_proibido">O texto não pode usar a palavra "diagnóstico". Use "observa-se", "sugere" ou "compatível com".</string>
+    <plurals name="pendencia_itens">
+        <item quantity="one">Decida %d item da conclusão (aceitar, editar ou remover).</item>
+        <item quantity="many">Decida %d itens da conclusão (aceitar, editar ou remover).</item>
+        <item quantity="other">Decida %d itens da conclusão (aceitar, editar ou remover).</item>
+    </plurals>
+    <plurals name="pendencia_bloqueados">
+        <item quantity="one">%d achado depende de ponto com confiança baixa: confirme o ponto ou remova o achado.</item>
+        <item quantity="many">%d achados dependem de pontos com confiança baixa: confirme os pontos ou remova os achados.</item>
+        <item quantity="other">%d achados dependem de pontos com confiança baixa: confirme os pontos ou remova os achados.</item>
+    </plurals>
 </resources>

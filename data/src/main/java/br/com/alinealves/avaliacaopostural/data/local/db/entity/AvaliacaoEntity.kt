@@ -36,6 +36,8 @@ data class AvaliacaoEntity(
     @ColumnInfo(name = "profissional_nome") val profissionalNome: String?,
     @ColumnInfo(name = "profissional_registro") val profissionalRegistro: String?,
     @ColumnInfo(name = "conclusao_final") val conclusaoFinal: String?,
+    @ColumnInfo(name = "aprovada_em") val aprovadaEm: Instant? = null,
+    @ColumnInfo(name = "versao_app") val versaoApp: String? = null,
 )
 
 @Entity(

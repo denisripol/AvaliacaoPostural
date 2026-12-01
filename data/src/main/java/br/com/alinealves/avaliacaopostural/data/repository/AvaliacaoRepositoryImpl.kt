@@ -116,6 +116,8 @@ internal fun AvaliacaoEntity.paraDominio() = Avaliacao(
     profissionalNome = profissionalNome,
     profissionalRegistro = profissionalRegistro,
     conclusaoFinal = conclusaoFinal,
+    aprovadaEm = aprovadaEm,
+    versaoApp = versaoApp,
 )
 
 internal fun Avaliacao.paraEntity() = AvaliacaoEntity(
@@ -130,6 +132,8 @@ internal fun Avaliacao.paraEntity() = AvaliacaoEntity(
     profissionalNome = profissionalNome,
     profissionalRegistro = profissionalRegistro,
     conclusaoFinal = conclusaoFinal,
+    aprovadaEm = aprovadaEm,
+    versaoApp = versaoApp,
 )
 
 internal fun FotoAvaliacaoEntity.paraDominio() = FotoAvaliacao(

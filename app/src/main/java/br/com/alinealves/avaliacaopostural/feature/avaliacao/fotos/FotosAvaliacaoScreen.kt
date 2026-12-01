@@ -80,6 +80,7 @@ fun FotosAvaliacaoRoute(
     onVoltar: () -> Unit,
     onVerPontos: (slot: Int) -> Unit,
     onVerAchados: () -> Unit,
+    onVerConclusao: () -> Unit,
     viewModel: FotosAvaliacaoViewModel = hiltViewModel<FotosAvaliacaoViewModel, FotosAvaliacaoViewModel.Factory>(
         creationCallback = { it.create(avaliacaoId) },
     ),
@@ -114,6 +115,7 @@ fun FotosAvaliacaoRoute(
         onReanalisar = viewModel::reanalisar,
         onVerPontos = onVerPontos,
         onVerAchados = onVerAchados,
+        onVerConclusao = onVerConclusao,
         onMensagemExibida = viewModel::mensagemExibida,
         onPedirExclusao = viewModel::pedirExclusao,
         onConfirmarExclusao = viewModel::confirmarExclusao,
@@ -132,6 +134,7 @@ fun FotosAvaliacaoScreen(
     onReanalisar: (Int) -> Unit,
     onVerPontos: (Int) -> Unit,
     onVerAchados: () -> Unit,
+    onVerConclusao: () -> Unit,
     onMensagemExibida: () -> Unit,
     onPedirExclusao: () -> Unit,
     onConfirmarExclusao: () -> Unit,
@@ -198,6 +201,7 @@ fun FotosAvaliacaoScreen(
                     onEscolherVarias = onEscolherVarias,
                     onAbrirSlot = { slotAberto = it },
                     onVerAchados = onVerAchados,
+                    onVerConclusao = onVerConclusao,
                 )
             }
         }
@@ -252,6 +256,7 @@ private fun GradeSlots(
     onEscolherVarias: () -> Unit,
     onAbrirSlot: (Int) -> Unit,
     onVerAchados: () -> Unit,
+    onVerConclusao: () -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
@@ -260,7 +265,7 @@ private fun GradeSlots(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias, onVerAchados)
+            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias, onVerAchados, onVerConclusao)
         }
         items(dados.slots, key = { it.slot.id }) { item ->
             SlotCard(
@@ -280,6 +285,7 @@ private fun Cabecalho(
     editavel: Boolean,
     onEscolherVarias: () -> Unit,
     onVerAchados: () -> Unit,
+    onVerConclusao: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -291,8 +297,11 @@ private fun Cabecalho(
             modifier = Modifier.fillMaxWidth(),
         )
         if (dados.totalFotos > 0) {
-            Button(onClick = onVerAchados, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onVerAchados, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.achados_abrir))
+            }
+            Button(onClick = onVerConclusao, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.conclusao_abrir))
             }
         }
         when {

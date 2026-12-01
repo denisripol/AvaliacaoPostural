@@ -6,6 +6,9 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AlunoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
+import br.com.alinealves.avaliacaopostural.data.local.db.dao.ConclusaoDao
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.AchadoEntity
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.MedidaEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.RecorteDao
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AlunoEntity
@@ -25,6 +28,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
  * v3: ponto_anatomico; foto_avaliacao.analisada_em e modelo_pose (Etapa 3)
  * v4: foto_avaliacao.linha_prumo_x, topo_cabeca_y, base_y (simetrógrafo, Etapa 4)
  * v5: camada_recorte, captura_analise (recorte de segmentos, Etapa 5.1)
+ * v6: achado, medida; avaliacao.aprovada_em e versao_app (conclusão e aprovação, Etapa 7)
  */
 @Database(
     entities = [
@@ -35,14 +39,17 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
         PontoAnatomicoEntity::class,
         CamadaRecorteEntity::class,
         CapturaAnaliseEntity::class,
+        AchadoEntity::class,
+        MedidaEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
+        AutoMigration(from = 5, to = 6),
     ],
 )
 @TypeConverters(Converters::class)
@@ -51,6 +58,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun profissionalDao(): ProfissionalDao
     abstract fun avaliacaoDao(): AvaliacaoDao
     abstract fun recorteDao(): RecorteDao
+    abstract fun conclusaoDao(): ConclusaoDao
 
     companion object {
         const val NOME_ARQUIVO = "avaliacao_postural.db"

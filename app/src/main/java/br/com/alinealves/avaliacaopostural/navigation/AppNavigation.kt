@@ -12,6 +12,7 @@ import br.com.alinealves.avaliacaopostural.feature.aluno.cadastro.AlunoFormRoute
 import br.com.alinealves.avaliacaopostural.feature.aluno.detalhe.AlunoDetalheRoute
 import br.com.alinealves.avaliacaopostural.feature.aluno.lista.AlunoListRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.AchadosRoute
+import br.com.alinealves.avaliacaopostural.feature.avaliacao.conclusao.ConclusaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.ConsentimentoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
@@ -73,6 +74,15 @@ fun AppNavigation() {
                     onVoltar = voltar,
                     onVerPontos = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
                     onVerAchados = { backStack.add(AchadosAvaliacao(rota.avaliacaoId)) },
+                    onVerConclusao = { backStack.add(ConclusaoAvaliacao(rota.avaliacaoId)) },
+                )
+            }
+            entry<ConclusaoAvaliacao> { rota ->
+                ConclusaoRoute(
+                    avaliacaoId = rota.avaliacaoId,
+                    onVoltar = voltar,
+                    onAbrirFoto = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
+                    onAbrirPerfil = { backStack.add(PerfilProfissional) },
                 )
             }
             entry<AchadosAvaliacao> { rota ->

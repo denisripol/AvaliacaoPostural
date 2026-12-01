@@ -8,6 +8,11 @@ import br.com.alinealves.avaliacaopostural.data.local.db.dao.AlunoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.RecorteDao
+import br.com.alinealves.avaliacaopostural.data.local.db.dao.ConclusaoDao
+import br.com.alinealves.avaliacaopostural.data.repository.ConclusaoRepositoryImpl
+import br.com.alinealves.avaliacaopostural.domain.repository.ConclusaoRepository
+import br.com.alinealves.avaliacaopostural.domain.conclusion.ConclusionWriter
+import br.com.alinealves.avaliacaopostural.domain.conclusion.TemplateConclusionWriter
 import br.com.alinealves.avaliacaopostural.data.local.security.ChaveBancoProvider
 import br.com.alinealves.avaliacaopostural.data.local.security.CriptografiaArquivos
 import br.com.alinealves.avaliacaopostural.data.local.security.TinkProvider
@@ -68,6 +73,9 @@ object DatabaseModule {
     fun provideRecorteDao(db: AppDatabase): RecorteDao = db.recorteDao()
 
     @Provides
+    fun provideConclusaoDao(db: AppDatabase): ConclusaoDao = db.conclusaoDao()
+
+    @Provides
     @Singleton
     fun provideCriptografiaArquivos(@ApplicationContext context: Context): CriptografiaArquivos =
         CriptografiaArquivos(TinkProvider.streamingAead(context))
@@ -97,6 +105,13 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindRegrasRepository(impl: RegrasRepositoryImpl): RegrasRepository
+
+    @Binds
+    abstract fun bindConclusaoRepository(impl: ConclusaoRepositoryImpl): ConclusaoRepository
+
+    /** MVP: template offline. Fase 2: LlmConclusionWriter (backend próprio). */
+    @Binds
+    abstract fun bindConclusionWriter(impl: TemplateConclusionWriter): ConclusionWriter
 
     /** Fase 2: trocar por um detector próprio é só mudar este binding. */
     @Binds

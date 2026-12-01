@@ -174,6 +174,22 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - UI: painel "Medidas desta foto" na `FotoPontosScreen` (ao vivo durante o arraste); tela `AchadosScreen`
   (rota `AchadosAvaliacao`, botão "Medidas e achados" nas fotos) com aviso de faixas provisórias, bloqueios e padrões.
 
+## Conclusão e aprovação (Etapa 7)
+- `ItemConclusao.montar(resultado, decisoes)` (domain/conclusion): achados (por foto) + padrões (`P|id`) + observações
+  do profissional (`O|uuid`). Decisão gravada (`DecisaoAchado`, tabela `achado`) liga-se ao achado pela `chave` e guarda o
+  `textoSugerido` visto: se a sugestão mudar (ponto movido), a decisão perde validade e o item volta a pendente.
+  Achado bloqueado (ponto IA < 0,6) nunca entra; só pode ser removido (ou o ponto confirmado).
+- `ConclusionWriter` → `TemplateConclusionWriter` (domain, bind no DataModule): cada frase + "[Medida, componente: valor
+  (cm); origem dos pontos]". `EntradaConclusao` só tem dados estruturados (sem nome/fotos). `LlmConclusionWriter`
+  (data/conclusao) é stub da fase 2: lança UnsupportedOperationException; `corpoRequisicao` testado.
+- `VerificacaoAprovacao`: JA_APROVADA, SEM_PROFISSIONAL, SEM_FOTOS, ITENS_PENDENTES, ITENS_BLOQUEADOS, CONCLUSAO_VAZIA,
+  TERMO_PROIBIDO ("diagnóstic" no texto final). `AprovarAvaliacao` reconfere com os dados atuais e grava numa transação:
+  avaliação (APROVADA, aprovada_em, profissional, conclusão, regras_versao, versao_app via `InfoApp`/PackageManager),
+  todas as decisões (com regraId/slot/classificação) e as medidas (`MedidaRegistrada`, tabela `medida`).
+- Status: RASCUNHO → EM_REVISAO na primeira decisão/edição de texto → APROVADA. Sem "reabrir" (não pedido).
+- Room v6 (AutoMigration 5→6). Tela `ConclusaoScreen` (rota `ConclusaoAvaliacao`, botão nas fotos): itens com
+  Aceitar/Editar/Remover/Desfazer, observações, texto com gravação automática (800 ms), pendências e confirmação.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
@@ -184,6 +200,9 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Etapa 5 concluída (2026-12-01): pontos arrastáveis, marcação manual guiada, confirmar/remover, zoom/pan, recálculo ao vivo.
 - Etapa 5.1 concluída (2026-12-01): recorte automático (9 segmentos) e por laço, pincel, camadas, espelho, transparência, captura.
 - Etapa 6 concluída (2026-12-01): 12 medidas, regras_v1.json (provisório), motor de regras, padrões, lista de achados.
-- Ainda não validado em aparelho real (Etapas 2–6): o usuário não reportou testes no dispositivo.
-- Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas.
-- Próxima: Etapa 7 (ConclusionWriter/template, edição item a item dos achados, aprovação; gravar Medida/Achado e regrasVersao).
+- Etapa 7 concluída (2026-12-01): revisão item a item, observações, texto por template, aprovação com registro.
+- Ainda não validado em aparelho real (Etapas 2–7): o usuário não reportou testes no dispositivo.
+- Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas;
+  revisar textos fixos do template (abertura/fechamento) e decidir se haverá "reabrir avaliação aprovada".
+- Próxima: Etapa 8 (PDF com PdfDocument só se APROVADA, borrar rosto opcional, capturas com legenda; histórico e
+  comparação lado a lado usando `medida` gravada).

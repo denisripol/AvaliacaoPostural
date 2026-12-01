@@ -38,6 +38,11 @@ import br.com.alinealves.avaliacaopostural.domain.repository.FotoImportada
 import br.com.alinealves.avaliacaopostural.domain.repository.ProfissionalRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.RegrasRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ConclusaoRepository
+import br.com.alinealves.avaliacaopostural.domain.common.InfoApp
+import br.com.alinealves.avaliacaopostural.domain.model.Aprovacao
+import br.com.alinealves.avaliacaopostural.domain.model.DecisaoAchado
+import br.com.alinealves.avaliacaopostural.domain.model.MedidaRegistrada
 import br.com.alinealves.avaliacaopostural.domain.model.Direcao
 import br.com.alinealves.avaliacaopostural.domain.rules.Classificacao
 import br.com.alinealves.avaliacaopostural.domain.rules.ConjuntoRegras
@@ -308,6 +313,56 @@ fun protocoloExemplo(): Protocolo {
         },
     )
 }
+
+/** Usa o [FakeAvaliacaoRepository] para status/texto, como o banco faz com a tabela avaliacao. */
+class FakeConclusaoRepository(private val avaliacoes: FakeAvaliacaoRepository) : ConclusaoRepository {
+    val decisoes = MutableStateFlow<List<DecisaoAchado>>(emptyList())
+    val medidas = MutableStateFlow<List<MedidaRegistrada>>(emptyList())
+    private var proximoId = 1L
+
+    override fun observarDecisoes(avaliacaoId: Long): Flow<List<DecisaoAchado>> =
+        decisoes.map { l -> l.filter { it.avaliacaoId == avaliacaoId } }
+
+    override suspend fun salvarDecisao(decisao: DecisaoAchado) {
+        decisoes.update { l ->
+            val existente = l.firstOrNull { it.avaliacaoId == decisao.avaliacaoId && it.chave == decisao.chave }
+            l.filterNot { it === existente } + decisao.copy(id = existente?.id ?: proximoId++)
+        }
+    }
+
+    override suspend fun removerDecisao(avaliacaoId: Long, chave: String) {
+        decisoes.update { l -> l.filterNot { it.avaliacaoId == avaliacaoId && it.chave == chave } }
+    }
+
+    override suspend fun salvarTextoConclusao(avaliacaoId: Long, texto: String): Boolean {
+        val a = avaliacoes.avaliacoes.value[avaliacaoId] ?: return false
+        if (!a.editavel) return false
+        avaliacoes.avaliacoes.update { it + (avaliacaoId to a.copy(conclusaoFinal = texto)) }
+        return true
+    }
+
+    override suspend fun marcarEmRevisao(avaliacaoId: Long) {
+        val a = avaliacoes.avaliacoes.value[avaliacaoId] ?: return
+        if (a.status == StatusAvaliacao.RASCUNHO) {
+            avaliacoes.avaliacoes.update { it + (avaliacaoId to a.copy(status = StatusAvaliacao.EM_REVISAO)) }
+        }
+    }
+
+    override suspend fun aprovar(aprovacao: Aprovacao): Boolean {
+        val id = aprovacao.avaliacao.id
+        val atual = avaliacoes.avaliacoes.value[id] ?: return false
+        if (!atual.editavel) return false
+        avaliacoes.avaliacoes.update { it + (id to aprovacao.avaliacao) }
+        decisoes.update { l -> l.filterNot { it.avaliacaoId == id } + aprovacao.decisoes }
+        medidas.update { l -> l.filterNot { it.avaliacaoId == id } + aprovacao.medidas }
+        return true
+    }
+
+    override fun observarMedidasRegistradas(avaliacaoId: Long): Flow<List<MedidaRegistrada>> =
+        medidas.map { l -> l.filter { it.avaliacaoId == avaliacaoId } }
+}
+
+class FakeInfoApp(override val versaoApp: String = "1.0-teste") : InfoApp
 
 class FakeRegrasRepository(var regras: ConjuntoRegras = regrasExemplo()) : RegrasRepository {
     var falha: Exception? = null

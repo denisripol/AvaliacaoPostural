@@ -24,7 +24,11 @@ data class Avaliacao(
     val consentimentoVersao: String,
     val profissionalNome: String? = null,
     val profissionalRegistro: String? = null,
+    /** Texto da conclusão: rascunho enquanto não aprovada; definitivo depois. */
     val conclusaoFinal: String? = null,
+    val aprovadaEm: Instant? = null,
+    /** Versão do app que gerou a aprovação (vai para o laudo, com a do modelo de pose e a das regras). */
+    val versaoApp: String? = null,
 ) {
     /** Fotos e pontos só podem ser alterados antes da aprovação. */
     val editavel: Boolean get() = status != StatusAvaliacao.APROVADA
