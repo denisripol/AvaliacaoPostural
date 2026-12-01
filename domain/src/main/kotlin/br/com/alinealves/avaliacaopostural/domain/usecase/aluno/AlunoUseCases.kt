@@ -3,6 +3,8 @@ package br.com.alinealves.avaliacaopostural.domain.usecase.aluno
 import br.com.alinealves.avaliacaopostural.domain.common.Relogio
 import br.com.alinealves.avaliacaopostural.domain.model.Aluno
 import br.com.alinealves.avaliacaopostural.domain.repository.AlunoRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoFotos
+import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import kotlinx.coroutines.flow.Flow
 import java.text.Normalizer
 import javax.inject.Inject
@@ -29,6 +31,7 @@ class ObservarAlunos @Inject constructor(private val repository: AlunoRepository
 
 class ObterAluno @Inject constructor(private val repository: AlunoRepository) {
     suspend operator fun invoke(id: Long): Aluno? = repository.buscarPorId(id)
+    fun observar(id: Long): Flow<Aluno?> = repository.observarPorId(id)
 }
 
 /** Valida e salva. Na edição preserva `criadoEm`; na inclusão usa o relógio. */
@@ -69,6 +72,18 @@ class SalvarAluno @Inject constructor(
     }
 }
 
-class ExcluirAluno @Inject constructor(private val repository: AlunoRepository) {
-    suspend operator fun invoke(id: Long) = repository.excluir(id)
+/**
+ * LGPD: excluir o aluno apaga tudo. O banco remove avaliações/fotos em cascata;
+ * aqui também apagamos os arquivos de imagem de cada avaliação.
+ */
+class ExcluirAluno @Inject constructor(
+    private val repository: AlunoRepository,
+    private val avaliacoes: AvaliacaoRepository,
+    private val armazenamento: ArmazenamentoFotos,
+) {
+    suspend operator fun invoke(id: Long) {
+        val idsAvaliacoes = avaliacoes.idsPorAluno(id)
+        repository.excluir(id)
+        idsAvaliacoes.forEach { armazenamento.excluirDaAvaliacao(it) }
+    }
 }

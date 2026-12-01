@@ -2,6 +2,9 @@ package br.com.alinealves.avaliacaopostural.domain.usecase.aluno
 
 import app.cash.turbine.test
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAlunoRepository
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeArmazenamentoFotos
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAvaliacaoRepository
+import br.com.alinealves.avaliacaopostural.domain.fakes.avaliacaoExemplo
 import br.com.alinealves.avaliacaopostural.domain.fakes.RelogioFixo
 import br.com.alinealves.avaliacaopostural.domain.fakes.alunoExemplo
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
@@ -70,10 +73,17 @@ class AlunoUseCasesTest {
     }
 
     @Test
-    fun `excluir remove o aluno`() = runTest {
-        val repo = FakeAlunoRepository(listOf(alunoExemplo(id = 1)))
-        ExcluirAluno(repo)(1)
-        assertThat(repo.alunos.value).isEmpty()
+    fun `excluir remove o aluno e os arquivos de todas as avaliacoes dele`() = runTest {
+        val repo = FakeAlunoRepository(listOf(alunoExemplo(id = 1), alunoExemplo(id = 2)))
+        val avaliacoes = FakeAvaliacaoRepository(
+            listOf(avaliacaoExemplo(id = 10, alunoId = 1), avaliacaoExemplo(id = 11, alunoId = 1), avaliacaoExemplo(id = 20, alunoId = 2))
+        )
+        val armazenamento = FakeArmazenamentoFotos()
+
+        ExcluirAluno(repo, avaliacoes, armazenamento)(1)
+
+        assertThat(repo.alunos.value.keys).containsExactly(2L)
+        assertThat(armazenamento.avaliacoesExcluidas).containsExactly(10L, 11L)
     }
 
     @Test

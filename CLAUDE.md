@@ -82,7 +82,20 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Ao rodar gradle pelo Bash, redirecionar stdin (`</dev/null`) e não usar `cat >` sem heredoc. Python não está instalado.
 - Não há emulador/AVD configurado; validação local = testes de JVM.
 
+## Fotos (Etapa 2)
+- Importação: Photo Picker → `ArmazenamentoFotosImpl` lê a URI (limite 40 MB) → `ProcessadorImagem` aplica EXIF aos pixels,
+  limita lado maior a 2560 px, recomprime JPEG SEM metadados → grava cifrado (Tink StreamingAead, AD = caminho relativo)
+  em `filesDir/fotos/<avaliacaoId>/slotN_<uuid>.jpg.enc`. Coordenadas do app são relativas a essa imagem já em pé.
+- Exibição: `FotoCifrada` (composable) → `CarregadorImagens` decifra só em memória (LRU). Nunca gravar a versão em claro.
+- Exclusão de arquivos é feita nos casos de uso (`ExcluirAluno`, `ExcluirAvaliacao`, `RemoverFoto`, troca em `ImportarFoto`);
+  o banco apaga em cascata (FK ON DELETE CASCADE; Room liga `PRAGMA foreign_keys`).
+- Protocolo: `data/src/main/assets/protocol/protocolo_padrao.json`, validado por `ProtocoloParser` (códigos desconhecidos = erro);
+  o teste `ProtocoloParserTest` lê o arquivo real. Pontos em `TipoPonto` (lados = do aluno; `_CENTRO_ARTICULAR` p/ MediaPipe).
+- Qualidade básica na importação (`ValidarFotoBasica`): resolução e retrato; a Etapa 3 acrescenta os motivos por pose.
+- Termo de consentimento: texto em strings.xml, versão em `TERMO_CONSENTIMENTO_VERSAO` (incrementar ao mudar o texto).
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
-- Pendência para a Etapa 2: `AlunoRepositoryImpl.excluir` deve apagar também os arquivos de imagem.
-- Próxima: Etapa 2 (fotos).
+- Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
+- Pendências com o cliente: slots 6–8 do protocolo (hoje "Foto adicional", vista OUTRA); revisão jurídica do texto do termo.
+- Próxima: Etapa 3 (MediaPipe PoseLandmarker, controle de qualidade, desenho dos pontos).

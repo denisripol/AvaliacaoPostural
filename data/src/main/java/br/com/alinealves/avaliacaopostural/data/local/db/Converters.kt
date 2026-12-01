@@ -1,6 +1,7 @@
 package br.com.alinealves.avaliacaopostural.data.local.db
 
 import androidx.room.TypeConverter
+import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
 import java.time.Instant
 import java.time.LocalDate
 
@@ -17,4 +18,14 @@ class Converters {
 
     @TypeConverter
     fun longParaInstant(millis: Long?): Instant? = millis?.let(Instant::ofEpochMilli)
+
+    /** Lista de motivos gravada como "RESOLUCAO_BAIXA,ORIENTACAO_PAISAGEM". Códigos desconhecidos são ignorados. */
+    @TypeConverter
+    fun motivosParaTexto(motivos: List<MotivoReprovacao>?): String? = motivos?.joinToString(",") { it.name }
+
+    @TypeConverter
+    fun textoParaMotivos(texto: String?): List<MotivoReprovacao> =
+        texto.orEmpty().split(',').mapNotNull { codigo ->
+            MotivoReprovacao.entries.firstOrNull { it.name == codigo.trim() }
+        }
 }

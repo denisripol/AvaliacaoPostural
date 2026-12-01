@@ -24,6 +24,8 @@ class AlunoRepositoryImpl @Inject constructor(
             lista.map { it.paraDominio() }.sortedWith(compareBy(collator) { it.nome })
         }
 
+    override fun observarPorId(id: Long): Flow<Aluno?> = dao.observarPorId(id).map { it?.paraDominio() }
+
     override suspend fun buscarPorId(id: Long): Aluno? = dao.buscarPorId(id)?.paraDominio()
 
     override suspend fun salvar(aluno: Aluno): Long {
@@ -32,10 +34,8 @@ class AlunoRepositoryImpl @Inject constructor(
         return if (aluno.id != 0L) aluno.id else retorno
     }
 
-    override suspend fun excluir(id: Long) {
-        // Etapa 2: apagar também os arquivos de imagem das avaliações deste aluno.
-        dao.excluir(id)
-    }
+    /** Avaliações e fotos (no banco) caem em cascata; os arquivos são apagados pelo caso de uso ExcluirAluno. */
+    override suspend fun excluir(id: Long) = dao.excluir(id)
 }
 
 internal fun AlunoEntity.paraDominio() = Aluno(

@@ -1,0 +1,73 @@
+package br.com.alinealves.avaliacaopostural.domain.model
+
+import java.time.Instant
+
+enum class StatusAvaliacao { RASCUNHO, EM_REVISAO, APROVADA }
+
+/**
+ * Avaliação postural de um aluno.
+ *
+ * Só pode existir com consentimento de uso de imagem registrado ([consentimentoEm]).
+ * Os dados do profissional e a conclusão final são preenchidos na aprovação (Etapa 7).
+ */
+data class Avaliacao(
+    val id: Long = 0,
+    val alunoId: Long,
+    val data: Instant,
+    val status: StatusAvaliacao = StatusAvaliacao.RASCUNHO,
+    val protocoloVersao: String,
+    /** Versão do arquivo de regras usado na classificação (Etapa 6). */
+    val regrasVersao: String? = null,
+    val consentimentoEm: Instant,
+    /** Versão do texto do termo apresentado ao aluno. */
+    val consentimentoVersao: String,
+    val profissionalNome: String? = null,
+    val profissionalRegistro: String? = null,
+    val conclusaoFinal: String? = null,
+) {
+    /** Fotos e pontos só podem ser alterados antes da aprovação. */
+    val editavel: Boolean get() = status != StatusAvaliacao.APROVADA
+}
+
+/** Avaliação com a contagem de fotos, para listas. */
+data class ResumoAvaliacao(
+    val avaliacao: Avaliacao,
+    val totalFotos: Int,
+)
+
+/**
+ * Foto de um slot do protocolo.
+ *
+ * O arquivo é gravado já "em pé" (rotação EXIF aplicada aos pixels) e sem metadados,
+ * então todas as coordenadas normalizadas (0–1) são relativas a [larguraPx] x [alturaPx].
+ */
+data class FotoAvaliacao(
+    val id: Long = 0,
+    val avaliacaoId: Long,
+    val slot: Int,
+    /** Caminho relativo dentro do armazenamento interno do app (arquivo cifrado). */
+    val caminhoArquivo: String,
+    val larguraPx: Int,
+    val alturaPx: Int,
+    /** Correção de inclinação em graus definida pelo profissional (Etapa 4). */
+    val rotacaoCorrecao: Double = 0.0,
+    /** null = ainda não verificada. */
+    val qualidadeOk: Boolean? = null,
+    val motivosReprovacao: List<MotivoReprovacao> = emptyList(),
+    val importadaEm: Instant,
+)
+
+/**
+ * Motivos de reprovação no controle de qualidade.
+ * Etapa 2 verifica só os básicos (resolução/orientação); a Etapa 3 adiciona os da detecção de pose.
+ */
+enum class MotivoReprovacao {
+    RESOLUCAO_BAIXA,
+    ORIENTACAO_PAISAGEM,
+    PESSOA_INCOMPLETA,
+    MULTIPLAS_PESSOAS,
+    NENHUMA_PESSOA,
+    CONFIANCA_BAIXA,
+    IMAGEM_ESCURA,
+    IMAGEM_BORRADA,
+}

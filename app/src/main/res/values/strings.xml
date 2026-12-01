@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="app_name">Avaliação Postural</string>
 
     <!-- Comum -->
@@ -22,6 +22,7 @@
     <string name="alunos_perfil_pendente_texto">Nome e número de registro aparecem nos laudos.</string>
     <plurals name="alunos_idade">
         <item quantity="one">%d ano</item>
+        <item quantity="many">%d anos</item>
         <item quantity="other">%d anos</item>
     </plurals>
     <string name="alunos_item_detalhe">%1$s · %2$s · %3$s cm · %4$s kg</string>
@@ -60,6 +61,77 @@
     <string name="erro_altura_faixa">Altura deve estar entre 50 e 250 cm</string>
     <string name="erro_peso_faixa">Peso deve estar entre 10 e 350 kg</string>
     <string name="erro_texto_longo">Texto muito longo (máx. 2000 caracteres)</string>
+
+    <!-- Detalhe do aluno -->
+    <string name="aluno_detalhe_editar">Editar dados do aluno</string>
+    <string name="aluno_detalhe_dados">%1$s · %2$s · %3$s cm · %4$s kg · %5$s</string>
+    <string name="aluno_detalhe_nascimento">Nascimento: %1$s</string>
+    <string name="aluno_detalhe_avaliacoes">Avaliações</string>
+    <string name="aluno_detalhe_sem_avaliacoes">Nenhuma avaliação ainda. Toque em \"Nova avaliação\" para começar.</string>
+    <string name="aluno_detalhe_nova_avaliacao">Nova avaliação</string>
+    <string name="avaliacao_item_fotos" tools:ignore="PluralsCandidate">%1$d de %2$d fotos</string>
+
+    <string name="status_rascunho">Rascunho</string>
+    <string name="status_em_revisao">Em revisão</string>
+    <string name="status_aprovada">Aprovada</string>
+
+    <!-- Consentimento -->
+    <string name="consentimento_titulo">Consentimento de imagem</string>
+    <string name="consentimento_aluno">Aluno: %1$s</string>
+    <string name="consentimento_texto">Autorizo a captura e o uso das minhas fotografias corporais exclusivamente para a realização da avaliação postural e para o acompanhamento da minha evolução pelo profissional responsável.\n\nEstou ciente de que:\n• as fotos ficam armazenadas apenas neste aparelho, de forma criptografada, e não são enviadas para a internet;\n• a análise automática é apenas um apoio: o resultado é sempre revisado e aprovado pelo profissional;\n• posso pedir a exclusão das fotos e dos meus dados a qualquer momento.</string>
+    <string name="consentimento_menor">Aluno menor de 18 anos: o consentimento deve ser dado pelo responsável legal.</string>
+    <string name="consentimento_aceite">O aluno (ou responsável legal) leu e concorda com o termo acima.</string>
+    <string name="consentimento_registro">A data e a hora do consentimento serão registradas na avaliação.</string>
+    <string name="consentimento_iniciar">Iniciar avaliação</string>
+
+    <!-- Fotos da avaliação -->
+    <string name="fotos_titulo">Fotos da avaliação</string>
+    <string name="fotos_subtitulo">%1$s · %2$s</string>
+    <string name="fotos_progresso" tools:ignore="PluralsCandidate">%1$d de %2$d fotos</string>
+    <string name="fotos_escolher_varias">Escolher várias</string>
+    <string name="fotos_escolher_varias_dica">As fotos preenchem os espaços vazios na ordem em que forem selecionadas.</string>
+    <string name="fotos_completas">Todas as fotos carregadas. A análise automática vem na próxima etapa.</string>
+    <string name="fotos_slot_vazio">Toque para escolher</string>
+    <string name="fotos_slot_ok">OK</string>
+    <string name="fotos_slot_verificar">Verificar</string>
+    <string name="fotos_slot_titulo">%1$d · %2$s</string>
+    <string name="fotos_instrucoes">Como tirar esta foto</string>
+    <string name="fotos_escolher">Escolher da galeria</string>
+    <string name="fotos_trocar">Trocar foto</string>
+    <string name="fotos_remover">Remover foto</string>
+    <string name="fotos_avisos">Avisos desta foto</string>
+    <string name="fotos_seguir_mesmo_assim">Você pode trocar a foto ou seguir mesmo assim.</string>
+    <string name="fotos_bloqueada">Avaliação aprovada: as fotos não podem mais ser alteradas.</string>
+    <string name="fotos_excluir">Excluir avaliação</string>
+    <string name="fotos_excluir_titulo">Excluir avaliação?</string>
+    <string name="fotos_excluir_texto">Todas as fotos desta avaliação serão apagadas definitivamente.</string>
+    <string name="fotos_nao_encontrada">Avaliação não encontrada.</string>
+    <plurals name="fotos_excedentes">
+        <item quantity="one">%d foto a mais foi ignorada (não havia espaço vazio).</item>
+        <item quantity="many">%d fotos a mais foram ignoradas (não havia espaços vazios).</item>
+        <item quantity="other">%d fotos a mais foram ignoradas (não havia espaços vazios).</item>
+    </plurals>
+    <string name="fotos_falha">Foto %1$d: %2$s</string>
+
+    <string name="falha_ilegivel">não foi possível ler o arquivo</string>
+    <string name="falha_formato">formato de imagem não suportado</string>
+    <string name="falha_grande">arquivo grande demais</string>
+
+    <string name="motivo_resolucao_baixa">Resolução baixa: os pontos podem ficar imprecisos.</string>
+    <string name="motivo_orientacao_paisagem">Foto deitada (paisagem): para corpo inteiro use a foto em pé (retrato).</string>
+    <string name="motivo_pessoa_incompleta">A pessoa não aparece inteira (da cabeça aos pés).</string>
+    <string name="motivo_multiplas_pessoas">Há mais de uma pessoa na foto.</string>
+    <string name="motivo_nenhuma_pessoa">Nenhuma pessoa detectada.</string>
+    <string name="motivo_confianca_baixa">Os pontos foram detectados com baixa confiança.</string>
+    <string name="motivo_imagem_escura">Imagem muito escura.</string>
+    <string name="motivo_imagem_borrada">Imagem borrada.</string>
+
+    <string name="vista_anterior">Anterior</string>
+    <string name="vista_posterior">Posterior</string>
+    <string name="vista_lateral_d">Lateral direita</string>
+    <string name="vista_lateral_e">Lateral esquerda</string>
+    <string name="vista_adams">Teste de Adams</string>
+    <string name="vista_outra">Outra</string>
 
     <!-- Perfil do profissional -->
     <string name="perfil_titulo">Perfil do profissional</string>

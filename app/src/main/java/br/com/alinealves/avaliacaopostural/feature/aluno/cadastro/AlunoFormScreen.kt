@@ -67,6 +67,7 @@ import java.time.ZoneOffset
 fun AlunoFormRoute(
     alunoId: Long?,
     onVoltar: () -> Unit,
+    onExcluido: () -> Unit,
     viewModel: AlunoFormViewModel = hiltViewModel<AlunoFormViewModel, AlunoFormViewModel.Factory>(
         creationCallback = { it.create(alunoId) },
     ),
@@ -74,7 +75,11 @@ fun AlunoFormRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.concluido) {
-        if (state.concluido) onVoltar()
+        when (state.concluido) {
+            Conclusao.SALVO -> onVoltar()
+            Conclusao.EXCLUIDO -> onExcluido()
+            null -> Unit
+        }
     }
 
     AlunoFormScreen(

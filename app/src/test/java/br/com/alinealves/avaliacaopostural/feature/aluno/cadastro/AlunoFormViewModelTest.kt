@@ -1,6 +1,8 @@
 package br.com.alinealves.avaliacaopostural.feature.aluno.cadastro
 
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAlunoRepository
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeArmazenamentoFotos
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.fakes.RelogioFixo
 import br.com.alinealves.avaliacaopostural.domain.fakes.alunoExemplo
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
@@ -29,7 +31,7 @@ class AlunoFormViewModelTest {
         alunoId = id,
         obterAluno = ObterAluno(repo),
         salvarAluno = SalvarAluno(repo, ValidarAluno(), relogio),
-        excluirAluno = ExcluirAluno(repo),
+        excluirAluno = ExcluirAluno(repo, FakeAvaliacaoRepository(), FakeArmazenamentoFotos()),
         relogio = relogio,
     )
 
@@ -41,7 +43,7 @@ class AlunoFormViewModelTest {
         vm.salvar()
 
         val s = vm.state.value
-        assertThat(s.concluido).isFalse()
+        assertThat(s.concluido).isNull()
         assertThat(s.erros.keys).containsAtLeast(CampoAluno.NOME, CampoAluno.ALTURA, CampoAluno.PESO)
         assertThat(repo.alunos.value).isEmpty()
     }
@@ -68,7 +70,7 @@ class AlunoFormViewModelTest {
         vm.onLateralidade(Lateralidade.AMBIDESTRO)
         vm.salvar()
 
-        assertThat(vm.state.value.concluido).isTrue()
+        assertThat(vm.state.value.concluido).isEqualTo(Conclusao.SALVO)
         val salvo = repo.alunos.value.values.single()
         assertThat(salvo.alturaCm).isEqualTo(181.5)
         assertThat(salvo.criadoEm).isEqualTo(relogio.agora())
@@ -112,7 +114,7 @@ class AlunoFormViewModelTest {
         vm.pedirExclusao()
         vm.confirmarExclusao()
         assertThat(repo.alunos.value).isEmpty()
-        assertThat(vm.state.value.concluido).isTrue()
+        assertThat(vm.state.value.concluido).isEqualTo(Conclusao.EXCLUIDO)
     }
 
     @Test

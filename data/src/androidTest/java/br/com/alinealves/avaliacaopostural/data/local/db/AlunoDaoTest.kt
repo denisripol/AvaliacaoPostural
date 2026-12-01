@@ -5,7 +5,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AlunoEntity
 import br.com.alinealves.avaliacaopostural.data.repository.AlunoRepositoryImpl
+import br.com.alinealves.avaliacaopostural.data.repository.AvaliacaoRepositoryImpl
+import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
+import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
@@ -60,5 +64,40 @@ class AlunoDaoTest {
 
         repo.excluir(idBruno)
         assertThat(repo.buscarPorId(idBruno)).isNull()
+    }
+
+    @Test
+    fun excluirAlunoApagaAvaliacoesEFotosEmCascata() = runTest {
+        val alunoId = db.alunoDao().upsert(entity("Carla"))
+        val avaliacoes = AvaliacaoRepositoryImpl(db.avaliacaoDao())
+        val instante = Instant.parse("2026-12-01T12:00:00Z")
+        val avaliacaoId = avaliacoes.criar(
+            Avaliacao(
+                alunoId = alunoId,
+                data = instante,
+                protocoloVersao = "1.0.0",
+                consentimentoEm = instante,
+                consentimentoVersao = "1",
+            )
+        )
+        val foto = FotoAvaliacao(
+            avaliacaoId = avaliacaoId,
+            slot = 1,
+            caminhoArquivo = "fotos/$avaliacaoId/a.enc",
+            larguraPx = 1080,
+            alturaPx = 1920,
+            motivosReprovacao = listOf(MotivoReprovacao.RESOLUCAO_BAIXA),
+            importadaEm = instante,
+        )
+        avaliacoes.salvarFoto(foto)
+        // Substituir a foto do mesmo slot não pode violar o índice único.
+        avaliacoes.salvarFoto(foto.copy(caminhoArquivo = "fotos/$avaliacaoId/b.enc"))
+        assertThat(avaliacoes.observarFotos(avaliacaoId).first().single().caminhoArquivo).endsWith("b.enc")
+        assertThat(avaliacoes.observarPorAluno(alunoId).first().single().totalFotos).isEqualTo(1)
+
+        db.alunoDao().excluir(alunoId)
+
+        assertThat(avaliacoes.buscar(avaliacaoId)).isNull()
+        assertThat(avaliacoes.buscarFoto(avaliacaoId, 1)).isNull()
     }
 }

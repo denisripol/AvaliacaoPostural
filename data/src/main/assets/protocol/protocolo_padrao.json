@@ -1,0 +1,109 @@
+{
+  "versao": "1.0.0",
+  "revisar": true,
+  "observacao": "Padrão inicial do PROMPT (seção 3). Slots 1-5 a confirmar e slots 6-8 a definir pelo profissional responsável. Lados D/E são sempre do aluno.",
+  "slots": [
+    {
+      "id": 1,
+      "nome": "Anterior",
+      "vista": "ANTERIOR",
+      "instrucoes_de_foto": "Aluno de frente para a câmera, corpo inteiro visível (da cabeça aos pés), pés paralelos afastados na largura do quadril, braços relaxados ao lado do corpo, olhar para a frente. Câmera parada, na altura do umbigo, a cerca de 3 m, sem inclinação. Fundo liso e boa iluminação.",
+      "pontos_necessarios": [
+        "OLHO_D", "OLHO_E", "ORELHA_D", "ORELHA_E",
+        "OMBRO_D_CENTRO_ARTICULAR", "OMBRO_E_CENTRO_ARTICULAR",
+        "EIAS_D", "EIAS_E",
+        "QUADRIL_D_CENTRO_ARTICULAR", "QUADRIL_E_CENTRO_ARTICULAR",
+        "JOELHO_D", "JOELHO_E", "TORNOZELO_D", "TORNOZELO_E"
+      ],
+      "medidas": [
+        "INCLINACAO_CABECA", "DESNIVEL_OMBROS", "DESNIVEL_PELVICO",
+        "ALINHAMENTO_JOELHOS", "DESVIO_LATERAL_CORPO"
+      ],
+      "regra_linha_prumo": "PONTO_MEDIO_MALEOLOS_MEDIAIS"
+    },
+    {
+      "id": 2,
+      "nome": "Posterior",
+      "vista": "POSTERIOR",
+      "instrucoes_de_foto": "Aluno de costas para a câmera, corpo inteiro visível, mesma posição dos pés da foto anterior, braços relaxados. Cabelo preso acima da nuca e costas descobertas para permitir ver as escápulas. Câmera na altura do umbigo, a cerca de 3 m.",
+      "pontos_necessarios": [
+        "OMBRO_D_CENTRO_ARTICULAR", "OMBRO_E_CENTRO_ARTICULAR",
+        "ESCAPULA_ANGULO_INFERIOR_D", "ESCAPULA_ANGULO_INFERIOR_E",
+        "EIPS_D", "EIPS_E",
+        "QUADRIL_D_CENTRO_ARTICULAR", "QUADRIL_E_CENTRO_ARTICULAR",
+        "JOELHO_D", "JOELHO_E", "TORNOZELO_D", "TORNOZELO_E",
+        "CALCANHAR_D", "CALCANHAR_E"
+      ],
+      "medidas": ["DESNIVEL_ESCAPULAS", "RETROPE"],
+      "regra_linha_prumo": "PONTO_MEDIO_CALCANHARES"
+    },
+    {
+      "id": 3,
+      "nome": "Lateral direita",
+      "vista": "LATERAL_D",
+      "instrucoes_de_foto": "Lado direito do aluno voltado para a câmera, corpo inteiro visível, braços cruzados à frente do peito ou relaxados sem cobrir o quadril, olhar para a frente. Câmera na altura do umbigo, a cerca de 3 m, perpendicular ao aluno.",
+      "pontos_necessarios": [
+        "ORELHA_D", "C7", "OMBRO_D_CENTRO_ARTICULAR",
+        "EIAS_D", "EIPS_D", "QUADRIL_D_CENTRO_ARTICULAR",
+        "JOELHO_D", "TORNOZELO_D"
+      ],
+      "medidas": [
+        "ALINHAMENTO_PRUMO", "ANTERIORIZACAO_CABECA",
+        "ANGULO_JOELHO_LATERAL", "INCLINACAO_PELVE_LATERAL"
+      ],
+      "regra_linha_prumo": "ANTERIOR_MALEOLO_LATERAL"
+    },
+    {
+      "id": 4,
+      "nome": "Lateral esquerda",
+      "vista": "LATERAL_E",
+      "instrucoes_de_foto": "Lado esquerdo do aluno voltado para a câmera, corpo inteiro visível, braços cruzados à frente do peito ou relaxados sem cobrir o quadril, olhar para a frente. Câmera na altura do umbigo, a cerca de 3 m, perpendicular ao aluno.",
+      "pontos_necessarios": [
+        "ORELHA_E", "C7", "OMBRO_E_CENTRO_ARTICULAR",
+        "EIAS_E", "EIPS_E", "QUADRIL_E_CENTRO_ARTICULAR",
+        "JOELHO_E", "TORNOZELO_E"
+      ],
+      "medidas": [
+        "ALINHAMENTO_PRUMO", "ANTERIORIZACAO_CABECA",
+        "ANGULO_JOELHO_LATERAL", "INCLINACAO_PELVE_LATERAL"
+      ],
+      "regra_linha_prumo": "ANTERIOR_MALEOLO_LATERAL"
+    },
+    {
+      "id": 5,
+      "nome": "Teste de Adams",
+      "vista": "ADAMS",
+      "instrucoes_de_foto": "Flexão anterior do tronco com joelhos estendidos e braços pendentes, palmas unidas; vista posterior, costas descobertas. Câmera na altura das costas do aluno, alinhada com a coluna.",
+      "pontos_necessarios": ["TRONCO_ADAMS_D", "TRONCO_ADAMS_E", "PROCESSO_ESPINHOSO"],
+      "medidas": ["GIBOSIDADE"],
+      "regra_linha_prumo": "LINHA_MEDIA_COLUNA"
+    },
+    {
+      "id": 6,
+      "nome": "Foto adicional 1",
+      "vista": "OUTRA",
+      "instrucoes_de_foto": "A definir pelo profissional.",
+      "pontos_necessarios": [],
+      "medidas": [],
+      "regra_linha_prumo": "NENHUMA"
+    },
+    {
+      "id": 7,
+      "nome": "Foto adicional 2",
+      "vista": "OUTRA",
+      "instrucoes_de_foto": "A definir pelo profissional.",
+      "pontos_necessarios": [],
+      "medidas": [],
+      "regra_linha_prumo": "NENHUMA"
+    },
+    {
+      "id": 8,
+      "nome": "Foto adicional 3",
+      "vista": "OUTRA",
+      "instrucoes_de_foto": "A definir pelo profissional.",
+      "pontos_necessarios": [],
+      "medidas": [],
+      "regra_linha_prumo": "NENHUMA"
+    }
+  ]
+}

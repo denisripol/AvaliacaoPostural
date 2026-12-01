@@ -13,6 +13,9 @@ interface AlunoDao {
     fun observarTodos(): Flow<List<AlunoEntity>>
 
     @Query("SELECT * FROM aluno WHERE id = :id")
+    fun observarPorId(id: Long): Flow<AlunoEntity?>
+
+    @Query("SELECT * FROM aluno WHERE id = :id")
     suspend fun buscarPorId(id: Long): AlunoEntity?
 
     @Upsert

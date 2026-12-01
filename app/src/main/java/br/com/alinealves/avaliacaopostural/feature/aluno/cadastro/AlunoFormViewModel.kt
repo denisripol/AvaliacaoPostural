@@ -37,11 +37,13 @@ data class AlunoFormUiState(
     val erros: Map<CampoAluno, ErroAluno> = emptyMap(),
     val salvando: Boolean = false,
     val confirmandoExclusao: Boolean = false,
-    /** true depois de salvar ou excluir: a tela deve fechar. */
-    val concluido: Boolean = false,
+    /** Preenchido depois de salvar ou excluir: a tela deve fechar. */
+    val concluido: Conclusao? = null,
 ) {
     val ocupado: Boolean get() = carregando || salvando
 }
+
+enum class Conclusao { SALVO, EXCLUIDO }
 
 @HiltViewModel(assistedFactory = AlunoFormViewModel.Factory::class)
 class AlunoFormViewModel @AssistedInject constructor(
@@ -102,12 +104,12 @@ class AlunoFormViewModel @AssistedInject constructor(
 
     fun salvar() {
         val s = _state.value
-        if (s.ocupado || s.concluido) return
+        if (s.ocupado || s.concluido != null) return
         _state.update { it.copy(salvando = true) }
         viewModelScope.launch {
             val input = AlunoInput(s.nome, s.dataNascimento, s.sexo, s.alturaCm, s.pesoKg, s.lateralidade, s.observacoes)
             when (val r = salvarAluno(alunoId, input)) {
-                is SalvarAluno.Resultado.Sucesso -> _state.update { it.copy(salvando = false, concluido = true) }
+                is SalvarAluno.Resultado.Sucesso -> _state.update { it.copy(salvando = false, concluido = Conclusao.SALVO) }
                 is SalvarAluno.Resultado.Invalido -> _state.update { it.copy(salvando = false, erros = r.erros) }
                 SalvarAluno.Resultado.NaoEncontrado -> _state.update { it.copy(salvando = false, naoEncontrado = true) }
             }
@@ -125,7 +127,7 @@ class AlunoFormViewModel @AssistedInject constructor(
         _state.update { it.copy(confirmandoExclusao = false, salvando = true) }
         viewModelScope.launch {
             excluirAluno(id)
-            _state.update { it.copy(salvando = false, concluido = true) }
+            _state.update { it.copy(salvando = false, concluido = Conclusao.EXCLUIDO) }
         }
     }
 }

@@ -1,0 +1,68 @@
+package br.com.alinealves.avaliacaopostural.data.local.db.entity
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
+import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
+import java.time.Instant
+
+@Entity(
+    tableName = "avaliacao",
+    foreignKeys = [
+        ForeignKey(
+            entity = AlunoEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["aluno_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("aluno_id")],
+)
+data class AvaliacaoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "aluno_id") val alunoId: Long,
+    val data: Instant,
+    val status: StatusAvaliacao,
+    @ColumnInfo(name = "protocolo_versao") val protocoloVersao: String,
+    @ColumnInfo(name = "regras_versao") val regrasVersao: String?,
+    @ColumnInfo(name = "consentimento_em") val consentimentoEm: Instant,
+    @ColumnInfo(name = "consentimento_versao") val consentimentoVersao: String,
+    @ColumnInfo(name = "profissional_nome") val profissionalNome: String?,
+    @ColumnInfo(name = "profissional_registro") val profissionalRegistro: String?,
+    @ColumnInfo(name = "conclusao_final") val conclusaoFinal: String?,
+)
+
+@Entity(
+    tableName = "foto_avaliacao",
+    foreignKeys = [
+        ForeignKey(
+            entity = AvaliacaoEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["avaliacao_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["avaliacao_id", "slot"], unique = true)],
+)
+data class FotoAvaliacaoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "avaliacao_id") val avaliacaoId: Long,
+    val slot: Int,
+    @ColumnInfo(name = "caminho_arquivo") val caminhoArquivo: String,
+    @ColumnInfo(name = "largura_px") val larguraPx: Int,
+    @ColumnInfo(name = "altura_px") val alturaPx: Int,
+    @ColumnInfo(name = "rotacao_correcao") val rotacaoCorrecao: Double,
+    @ColumnInfo(name = "qualidade_ok") val qualidadeOk: Boolean?,
+    @ColumnInfo(name = "motivos_reprovacao") val motivosReprovacao: List<MotivoReprovacao>,
+    @ColumnInfo(name = "importada_em") val importadaEm: Instant,
+)
+
+/** Resultado de consulta: avaliação + quantidade de fotos. */
+data class AvaliacaoComTotalFotos(
+    @Embedded val avaliacao: AvaliacaoEntity,
+    @ColumnInfo(name = "total_fotos") val totalFotos: Int,
+)

@@ -2,14 +2,23 @@ package br.com.alinealves.avaliacaopostural.data.di
 
 import android.content.Context
 import androidx.room.Room
+import br.com.alinealves.avaliacaopostural.data.imagem.ArmazenamentoFotosImpl
 import br.com.alinealves.avaliacaopostural.data.local.db.AppDatabase
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AlunoDao
+import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
 import br.com.alinealves.avaliacaopostural.data.local.security.ChaveBancoProvider
+import br.com.alinealves.avaliacaopostural.data.local.security.CriptografiaArquivos
+import br.com.alinealves.avaliacaopostural.data.local.security.TinkProvider
+import br.com.alinealves.avaliacaopostural.data.protocolo.ProtocoloRepositoryImpl
 import br.com.alinealves.avaliacaopostural.data.repository.AlunoRepositoryImpl
+import br.com.alinealves.avaliacaopostural.data.repository.AvaliacaoRepositoryImpl
 import br.com.alinealves.avaliacaopostural.data.repository.ProfissionalRepositoryImpl
 import br.com.alinealves.avaliacaopostural.domain.repository.AlunoRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoFotos
+import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProfissionalRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -38,6 +47,14 @@ object DatabaseModule {
 
     @Provides
     fun provideProfissionalDao(db: AppDatabase): ProfissionalDao = db.profissionalDao()
+
+    @Provides
+    fun provideAvaliacaoDao(db: AppDatabase): AvaliacaoDao = db.avaliacaoDao()
+
+    @Provides
+    @Singleton
+    fun provideCriptografiaArquivos(@ApplicationContext context: Context): CriptografiaArquivos =
+        CriptografiaArquivos(TinkProvider.streamingAead(context))
 }
 
 @Module
@@ -51,4 +68,14 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindProfissionalRepository(impl: ProfissionalRepositoryImpl): ProfissionalRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAvaliacaoRepository(impl: AvaliacaoRepositoryImpl): AvaliacaoRepository
+
+    @Binds
+    abstract fun bindArmazenamentoFotos(impl: ArmazenamentoFotosImpl): ArmazenamentoFotos
+
+    @Binds
+    abstract fun bindProtocoloRepository(impl: ProtocoloRepositoryImpl): ProtocoloRepository
 }

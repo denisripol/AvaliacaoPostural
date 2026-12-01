@@ -9,9 +9,19 @@ sealed interface Rota : NavKey
 @Serializable
 data object ListaAlunos : Rota
 
+@Serializable
+data class DetalheAluno(val alunoId: Long) : Rota
+
 /** @param alunoId null = novo aluno. */
 @Serializable
 data class FormularioAluno(val alunoId: Long? = null) : Rota
 
 @Serializable
 data object PerfilProfissional : Rota
+
+/** Termo de consentimento: obrigatório antes de criar a avaliação e carregar fotos. */
+@Serializable
+data class NovaAvaliacao(val alunoId: Long) : Rota
+
+@Serializable
+data class FotosAvaliacao(val avaliacaoId: Long) : Rota
