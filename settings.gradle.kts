@@ -24,3 +24,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "AvaliacaoPostural"
 include(":app")
+include(":domain")
+include(":data")

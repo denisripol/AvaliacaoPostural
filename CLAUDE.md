@@ -16,9 +16,28 @@ detecta pontos anatômicos no aparelho, mede desvios, classifica por regras e ge
 - **Room** + armazenamento **interno** e criptografado para imagens (nunca pasta pública)
 - PDF com `android.graphics.pdf.PdfDocument`
 - Coroutines + Flow
-- minSdk 26, targetSdk/compileSdk 37
+- minSdk 26, targetSdk 37, compileSdk 37.1 (exigido pelo Compose BOM 2026.11.01)
+- Versões centralizadas em `gradle/libs.versions.toml` (Kotlin 2.4.21, KSP 2.3.14, Hilt 2.60.1, Room 2.8.5,
+  Navigation 3 1.2.2, SQLCipher 4.20.0). AGP 9 usa Kotlin embutido: não aplicar `kotlin-android`.
 - Testes: JUnit; **obrigatórios** para toda a geometria (`domain/geometry`) e para o motor de regras
 - Sem bibliotecas pagas. **Nenhuma chave de API no APK.** Sem analytics de terceiros. 100% offline no MVP.
+
+## Módulos
+- `:domain` — Kotlin/JVM puro: `model/`, `repository/` (interfaces), `usecase/`, depois `pose/`, `geometry/`, `rules/`, `conclusion/`.
+  Fakes de teste em `domain/src/testFixtures` (usados também pelos testes do `:app`).
+- `:data` — Android library: Room + SQLCipher (`local/db`), chave do banco no Keystore (`local/security`), repositórios, módulos Hilt.
+  Schemas Room exportados em `data/schemas/` (versionar; toda mudança = nova versão + migração).
+- `:app` — UI Compose por feature (`feature/<nome>/` com Screen + ViewModel + UiState), `navigation/` (Navigation 3, rotas `@Serializable : NavKey`), `di/`.
+  ViewModel com argumento usa assisted injection (`@HiltViewModel(assistedFactory=...)`).
+
+## Decisões do cliente (2026-12-01)
+- Sexo: apenas Masculino/Feminino. Lateralidade: Destro/Canhoto/Ambidestro.
+- Obrigatórios no aluno: nome, nascimento, sexo, **altura e peso** (serão usados para sugerir treino no futuro), lateralidade.
+- Profissional: **um por aparelho**, campos "Nome" e "Número de registro" (genérico: pode ser qualquer profissional da saúde).
+- Criptografia: banco com SQLCipher; fotos (Etapa 2) com Tink + Keystore (Jetpack Security está deprecated).
+- Faixas clínicas do `regras_v1.json` e slots 6–8 do protocolo: definidos pelo profissional.
+- Adiados: bloqueio por PIN/biometria; nome do app/identidade visual.
+- Git: um commit por etapa.
 
 ## Regras de arquitetura
 - `domain` é Kotlin puro (sem Android). Geometria e motor de regras vivem lá, com testes.
@@ -58,9 +77,12 @@ Etapas pequenas. Ao fim de cada etapa: **compilar, rodar testes, resumir o que f
 Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno, iOS, modelo próprio (só deixar interfaces).
 
 ## Comandos (Windows)
-- Build: `./gradlew assembleDebug`
-- Testes unitários: `./gradlew test`
-- Lint: `./gradlew lint`
+- Build + testes + lint: `./gradlew test assembleDebug lintDebug`
+- Testes instrumentados (precisa de aparelho/emulador): `./gradlew connectedAndroidTest`
+- Ao rodar gradle pelo Bash, redirecionar stdin (`</dev/null`) e não usar `cat >` sem heredoc. Python não está instalado.
+- Não há emulador/AVD configurado; validação local = testes de JVM.
 
 ## Estado atual
-- Etapa 1: planejamento apresentado, aguardando aprovação (2026-12-01).
+- Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
+- Pendência para a Etapa 2: `AlunoRepositoryImpl.excluir` deve apagar também os arquivos de imagem.
+- Próxima: Etapa 2 (fotos).
