@@ -45,6 +45,7 @@ dependencies {
 
     implementation(libs.tink.android)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.mediapipe.tasks.vision)
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit)

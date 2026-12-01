@@ -10,6 +10,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AlunoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.FotoAvaliacaoEntity
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.PontoAnatomicoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEntity
 
 /**
@@ -18,6 +19,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
  *
  * v1: aluno, profissional
  * v2: avaliacao, foto_avaliacao (Etapa 2)
+ * v3: ponto_anatomico; foto_avaliacao.analisada_em e modelo_pose (Etapa 3)
  */
 @Database(
     entities = [
@@ -25,10 +27,14 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
         ProfissionalEntity::class,
         AvaliacaoEntity::class,
         FotoAvaliacaoEntity::class,
+        PontoAnatomicoEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

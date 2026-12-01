@@ -78,6 +78,7 @@ import br.com.alinealves.avaliacaopostural.ui.components.Textos
 fun FotosAvaliacaoRoute(
     avaliacaoId: Long,
     onVoltar: () -> Unit,
+    onVerPontos: (slot: Int) -> Unit,
     viewModel: FotosAvaliacaoViewModel = hiltViewModel<FotosAvaliacaoViewModel, FotosAvaliacaoViewModel.Factory>(
         creationCallback = { it.create(avaliacaoId) },
     ),
@@ -109,6 +110,8 @@ fun FotosAvaliacaoRoute(
         },
         onEscolherVarias = { pickerVarias.launch(apenasImagens) },
         onRemover = viewModel::remover,
+        onReanalisar = viewModel::reanalisar,
+        onVerPontos = onVerPontos,
         onMensagemExibida = viewModel::mensagemExibida,
         onPedirExclusao = viewModel::pedirExclusao,
         onConfirmarExclusao = viewModel::confirmarExclusao,
@@ -124,6 +127,8 @@ fun FotosAvaliacaoScreen(
     onEscolherFoto: (Int) -> Unit,
     onEscolherVarias: () -> Unit,
     onRemover: (Int) -> Unit,
+    onReanalisar: (Int) -> Unit,
+    onVerPontos: (Int) -> Unit,
     onMensagemExibida: () -> Unit,
     onPedirExclusao: () -> Unit,
     onConfirmarExclusao: () -> Unit,
@@ -185,6 +190,7 @@ fun FotosAvaliacaoScreen(
                 else -> GradeSlots(
                     dados = dados,
                     importando = state.importando,
+                    analisando = state.analisando,
                     editavel = state.editavel,
                     onEscolherVarias = onEscolherVarias,
                     onAbrirSlot = { slotAberto = it },
@@ -195,17 +201,24 @@ fun FotosAvaliacaoScreen(
 
     val aberto = state.dados?.slots?.firstOrNull { it.slot.id == slotAberto }
     if (aberto != null) {
+        val id = aberto.slot.id
         DetalheSlotSheet(
             item = aberto,
             editavel = state.editavel,
-            importando = aberto.slot.id in state.importando,
+            ocupado = state.ocupado(id),
+            analisando = id in state.analisando,
             onEscolher = {
                 slotAberto = null
-                onEscolherFoto(aberto.slot.id)
+                onEscolherFoto(id)
             },
             onRemover = {
                 slotAberto = null
-                onRemover(aberto.slot.id)
+                onRemover(id)
+            },
+            onReanalisar = { onReanalisar(id) },
+            onVerPontos = {
+                slotAberto = null
+                onVerPontos(id)
             },
             onFechar = { slotAberto = null },
         )
@@ -230,6 +243,7 @@ fun FotosAvaliacaoScreen(
 private fun GradeSlots(
     dados: AvaliacaoComFotos,
     importando: Set<Int>,
+    analisando: Set<Int>,
     editavel: Boolean,
     onEscolherVarias: () -> Unit,
     onAbrirSlot: (Int) -> Unit,
@@ -244,7 +258,12 @@ private fun GradeSlots(
             Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias)
         }
         items(dados.slots, key = { it.slot.id }) { item ->
-            SlotCard(item, importando = item.slot.id in importando, onClick = { onAbrirSlot(item.slot.id) })
+            SlotCard(
+                item,
+                importando = item.slot.id in importando,
+                analisando = item.slot.id in analisando,
+                onClick = { onAbrirSlot(item.slot.id) },
+            )
         }
     }
 }
@@ -293,7 +312,7 @@ private fun Aviso(texto: String) {
 }
 
 @Composable
-private fun SlotCard(item: SlotComFoto, importando: Boolean, onClick: () -> Unit) {
+private fun SlotCard(item: SlotComFoto, importando: Boolean, analisando: Boolean, onClick: () -> Unit) {
     val foto = item.foto
     Card(
         Modifier
@@ -319,16 +338,33 @@ private fun SlotCard(item: SlotComFoto, importando: Boolean, onClick: () -> Unit
                     Text(stringResource(R.string.fotos_slot_vazio), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (importando) {
+            if (importando || analisando) {
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.4f)),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator() }
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        CircularProgressIndicator()
+                        if (analisando) {
+                            Text(
+                                stringResource(R.string.fotos_analisando),
+                                color = Color.White,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                    }
+                }
             }
-            if (foto != null && !importando) {
-                SeloQualidade(ok = foto.qualidadeOk != false, Modifier.align(Alignment.TopEnd).padding(6.dp))
+            if (foto != null && !importando && !analisando) {
+                val selo = when {
+                    !foto.analisada -> Selo.PENDENTE
+                    foto.qualidadeOk == true -> Selo.OK
+                    else -> Selo.VERIFICAR
+                }
+                SeloQualidade(selo, Modifier.align(Alignment.TopEnd).padding(6.dp))
             }
         }
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
@@ -347,10 +383,16 @@ private fun SlotCard(item: SlotComFoto, importando: Boolean, onClick: () -> Unit
     }
 }
 
+private enum class Selo { OK, VERIFICAR, PENDENTE }
+
 @Composable
-private fun SeloQualidade(ok: Boolean, modifier: Modifier = Modifier) {
-    val fundo = if (ok) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
-    val cor = if (ok) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
+private fun SeloQualidade(selo: Selo, modifier: Modifier = Modifier) {
+    val esquema = MaterialTheme.colorScheme
+    val (fundo, cor) = when (selo) {
+        Selo.OK -> esquema.primaryContainer to esquema.onPrimaryContainer
+        Selo.VERIFICAR -> esquema.errorContainer to esquema.onErrorContainer
+        Selo.PENDENTE -> esquema.surfaceContainerHighest to esquema.onSurfaceVariant
+    }
     Row(
         modifier
             .background(fundo, MaterialTheme.shapes.small)
@@ -358,13 +400,23 @@ private fun SeloQualidade(ok: Boolean, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+            when (selo) {
+                Selo.OK -> Icons.Filled.CheckCircle
+                Selo.VERIFICAR -> Icons.Filled.Warning
+                Selo.PENDENTE -> Icons.Filled.Info
+            },
             contentDescription = null,
             tint = cor,
             modifier = Modifier.size(16.dp),
         )
         Text(
-            stringResource(if (ok) R.string.fotos_slot_ok else R.string.fotos_slot_verificar),
+            stringResource(
+                when (selo) {
+                    Selo.OK -> R.string.fotos_slot_ok
+                    Selo.VERIFICAR -> R.string.fotos_slot_verificar
+                    Selo.PENDENTE -> R.string.fotos_slot_pendente
+                }
+            ),
             color = cor,
             style = MaterialTheme.typography.labelSmall,
             modifier = Modifier.padding(start = 4.dp),
@@ -377,9 +429,12 @@ private fun SeloQualidade(ok: Boolean, modifier: Modifier = Modifier) {
 private fun DetalheSlotSheet(
     item: SlotComFoto,
     editavel: Boolean,
-    importando: Boolean,
+    ocupado: Boolean,
+    analisando: Boolean,
     onEscolher: () -> Unit,
     onRemover: () -> Unit,
+    onReanalisar: () -> Unit,
+    onVerPontos: () -> Unit,
     onFechar: () -> Unit,
 ) {
     val foto = item.foto
@@ -416,15 +471,33 @@ private fun DetalheSlotSheet(
                     }
                 }
             }
+            if (foto != null) {
+                when {
+                    analisando -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text(stringResource(R.string.fotos_analisando), Modifier.padding(start = 12.dp))
+                    }
+                    foto.analisada -> Button(onClick = onVerPontos, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.fotos_ver_pontos))
+                    }
+                    editavel -> OutlinedButton(onClick = onReanalisar, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.fotos_reanalisar))
+                    }
+                }
+            }
+
             Text(stringResource(R.string.fotos_instrucoes), style = MaterialTheme.typography.titleSmall)
             Text(item.slot.instrucoesDeFoto, style = MaterialTheme.typography.bodyMedium)
 
             if (editavel) {
-                Button(onClick = onEscolher, enabled = !importando, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(if (foto == null) R.string.fotos_escolher else R.string.fotos_trocar))
-                }
-                if (foto != null) {
-                    OutlinedButton(onClick = onRemover, enabled = !importando, modifier = Modifier.fillMaxWidth()) {
+                val escolher = stringResource(if (foto == null) R.string.fotos_escolher else R.string.fotos_trocar)
+                if (foto == null) {
+                    Button(onClick = onEscolher, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) { Text(escolher) }
+                } else {
+                    OutlinedButton(onClick = onEscolher, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) {
+                        Text(escolher)
+                    }
+                    OutlinedButton(onClick = onRemover, enabled = !ocupado, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(R.string.fotos_remover))
                     }
                 }
@@ -438,4 +511,5 @@ private fun textoMensagem(res: Resources, m: MensagemFotos): String = when (m) {
     is MensagemFotos.FalhaImportacao -> res.getString(R.string.fotos_falha, m.slot, res.getString(Textos.falha(m.motivo)))
     MensagemFotos.AvaliacaoBloqueada -> res.getString(R.string.fotos_bloqueada)
     is MensagemFotos.FotosExcedentes -> res.getQuantityString(R.plurals.fotos_excedentes, m.ignoradas, m.ignoradas)
+    is MensagemFotos.FalhaAnalise -> res.getString(R.string.fotos_falha_analise, m.slot)
 }

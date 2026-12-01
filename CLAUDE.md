@@ -94,8 +94,25 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Qualidade básica na importação (`ValidarFotoBasica`): resolução e retrato; a Etapa 3 acrescenta os motivos por pose.
 - Termo de consentimento: texto em strings.xml, versão em `TERMO_CONSENTIMENTO_VERSAO` (incrementar ao mudar o texto).
 
+## Pose e qualidade (Etapa 3)
+- `PoseDetector` (domain) → `MediaPipePoseDetector` (data): PoseLandmarker modo IMAGE, CPU, numPoses=2, instância única + Mutex.
+  Modelo em `data/src/main/assets/models/pose_landmarker_full.task` (float16 v1); versão/SHA-256 em `ModeloPose`
+  (teste `ModeloPoseTest` falha se o arquivo mudar sem atualizar). Detecção numa cópia de 1280 px.
+- `AnalisadorImagem` → brilho e nitidez (variância do Laplaciano) numa cópia de 512 px exatos (`CarregadorImagens.carregarExato`).
+- Regras em `ControleQualidade` (puro, testado): confiança média ≥ 0,6 só dos pontos IA da vista (laterais não são
+  penalizadas pelo lado oculto); corpo inteiro = nariz, calcanhares e pontas dos pés dentro da foto (só vistas em pé);
+  duplicatas da mesma pessoa removidas por sobreposição de caixas. BRILHO_MINIMO e NITIDEZ_MINIMA precisam ser calibrados com fotos reais.
+- `AnalisarFoto` roda automaticamente após importar e, ao abrir a tela, para fotos com `analisadaEm == null`.
+  `salvarAnalise` é transacional, só grava se a foto ainda é a mesma (id + caminho) e preserva pontos MANUAL/AJUSTADO.
+- Room v3: `ponto_anatomico` (FK cascade na foto) + `foto_avaliacao.analisada_em/modelo_pose`.
+- Tela `FotoPontosScreen`: foto numa caixa com a MESMA proporção da imagem → ponto normalizado × tamanho da caixa (sem letterbox).
+- Log de tempo da detecção: tag `AvaliacaoPose` no logcat.
+- APK debug ~100 MB (libs nativas do MediaPipe para 4 ABIs); publicar como App Bundle.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
-- Pendências com o cliente: slots 6–8 do protocolo (hoje "Foto adicional", vista OUTRA); revisão jurídica do texto do termo.
-- Próxima: Etapa 3 (MediaPipe PoseLandmarker, controle de qualidade, desenho dos pontos).
+- Etapa 3 concluída (2026-12-01): MediaPipe no aparelho, controle de qualidade automático, pontos desenhados sobre a foto.
+- Pendências com o cliente: slots 6–8 do protocolo (hoje "Foto adicional", vista OUTRA); revisão jurídica do texto do termo;
+  calibrar limiares de brilho/nitidez com fotos reais; medir tempo de 8 fotos num aparelho intermediário.
+- Próxima: Etapa 4 (simetrógrafo: grade, linha de prumo, linhas horizontais, calibração por altura, correção de inclinação).

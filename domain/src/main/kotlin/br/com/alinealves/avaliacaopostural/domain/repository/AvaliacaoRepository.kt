@@ -2,6 +2,7 @@ package br.com.alinealves.avaliacaopostural.domain.repository
 
 import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.ResumoAvaliacao
 import kotlinx.coroutines.flow.Flow
 
@@ -25,8 +26,21 @@ interface AvaliacaoRepository {
 
     suspend fun buscarFoto(avaliacaoId: Long, slot: Int): FotoAvaliacao?
 
-    /** Insere ou substitui a foto do slot. */
+    fun observarFoto(avaliacaoId: Long, slot: Int): Flow<FotoAvaliacao?>
+
+    /** Insere ou substitui a foto do slot (os pontos da foto anterior são apagados em cascata). */
     suspend fun salvarFoto(foto: FotoAvaliacao): Long
 
     suspend fun removerFoto(avaliacaoId: Long, slot: Int)
+
+    fun observarPontos(fotoId: Long): Flow<List<PontoAnatomico>>
+
+    /**
+     * Grava o resultado da análise de uma foto numa única transação: atualiza qualidade, data e modelo
+     * da foto e substitui os pontos de origem IA (pontos MANUAL/AJUSTADO são preservados).
+     *
+     * @return false se a foto não existe mais ou foi trocada durante a análise
+     *   (o arquivo não é mais [FotoAvaliacao.caminhoArquivo]); nada é gravado nesse caso.
+     */
+    suspend fun salvarAnalise(foto: FotoAvaliacao, pontosIa: List<PontoAnatomico>): Boolean
 }

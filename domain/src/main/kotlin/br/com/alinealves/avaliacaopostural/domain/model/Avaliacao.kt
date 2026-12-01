@@ -55,7 +55,13 @@ data class FotoAvaliacao(
     val qualidadeOk: Boolean? = null,
     val motivosReprovacao: List<MotivoReprovacao> = emptyList(),
     val importadaEm: Instant,
-)
+    /** Quando a detecção de pose rodou (null = ainda não analisada). */
+    val analisadaEm: Instant? = null,
+    /** Versão do modelo de pose usado; vai para o laudo. */
+    val modeloPose: String? = null,
+) {
+    val analisada: Boolean get() = analisadaEm != null
+}
 
 /**
  * Motivos de reprovação no controle de qualidade.

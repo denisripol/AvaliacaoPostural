@@ -6,6 +6,15 @@ import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.CodigoMedida
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
+import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
+import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
+import br.com.alinealves.avaliacaopostural.domain.pose.AnalisadorImagem
+import br.com.alinealves.avaliacaopostural.domain.pose.DeteccaoPose
+import br.com.alinealves.avaliacaopostural.domain.pose.FalhaDeteccao
+import br.com.alinealves.avaliacaopostural.domain.pose.LandmarkDetectado
+import br.com.alinealves.avaliacaopostural.domain.pose.MetricasImagem
+import br.com.alinealves.avaliacaopostural.domain.pose.PessoaDetectada
+import br.com.alinealves.avaliacaopostural.domain.pose.PoseDetector
 import br.com.alinealves.avaliacaopostural.domain.model.Profissional
 import br.com.alinealves.avaliacaopostural.domain.model.Protocolo
 import br.com.alinealves.avaliacaopostural.domain.model.RegraLinhaPrumo
@@ -97,6 +106,7 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
     override suspend fun excluir(id: Long) {
         avaliacoes.update { it - id }
         fotos.update { m -> m.filterKeys { it.first != id } }
+        cascataPontos()
     }
 
     override suspend fun idsPorAluno(alunoId: Long): List<Long> =
@@ -107,16 +117,101 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
 
     override suspend fun buscarFoto(avaliacaoId: Long, slot: Int): FotoAvaliacao? = fotos.value[avaliacaoId to slot]
 
+    override fun observarFoto(avaliacaoId: Long, slot: Int): Flow<FotoAvaliacao?> =
+        fotos.map { it[avaliacaoId to slot] }
+
     override suspend fun salvarFoto(foto: FotoAvaliacao): Long {
         check(!falharAoSalvarFoto) { "falha simulada" }
         val id = proximoFotoId++
         fotos.update { it + ((foto.avaliacaoId to foto.slot) to foto.copy(id = id)) }
+        cascataPontos()
         return id
     }
 
     override suspend fun removerFoto(avaliacaoId: Long, slot: Int) {
         fotos.update { it - (avaliacaoId to slot) }
+        cascataPontos()
     }
+
+    /** fotoId -> pontos */
+    val pontos = MutableStateFlow<Map<Long, List<PontoAnatomico>>>(emptyMap())
+
+    override fun observarPontos(fotoId: Long): Flow<List<PontoAnatomico>> = pontos.map { it[fotoId].orEmpty() }
+
+    override suspend fun salvarAnalise(foto: FotoAvaliacao, pontosIa: List<PontoAnatomico>): Boolean {
+        val atual = fotos.value[foto.avaliacaoId to foto.slot]
+        if (atual == null || atual.id != foto.id || atual.caminhoArquivo != foto.caminhoArquivo) return false
+        fotos.update { it + ((foto.avaliacaoId to foto.slot) to foto) }
+        val mantidos = pontos.value[foto.id].orEmpty().filter { it.origem != OrigemPonto.IA }
+        pontos.update { it + (foto.id to (mantidos + pontosIa)) }
+        return true
+    }
+
+    /** Simula ON DELETE CASCADE: pontos de fotos que não existem mais somem. */
+    private fun cascataPontos() {
+        val ids = fotos.value.values.map { it.id }.toSet()
+        pontos.update { m -> m.filterKeys { it in ids } }
+    }
+}
+
+class FakePoseDetector(
+    var deteccao: DeteccaoPose = DeteccaoPose(listOf(pessoaExemplo())),
+    var falha: String? = null,
+) : PoseDetector {
+    override val versaoModelo = "modelo-teste v1"
+    var chamadas = 0
+    override suspend fun detectar(foto: FotoAvaliacao): DeteccaoPose {
+        chamadas++
+        falha?.let { throw FalhaDeteccao(it) }
+        return deteccao
+    }
+}
+
+class FakeAnalisadorImagem(
+    var metricas: MetricasImagem = MetricasImagem(brilhoMedio = 0.5, nitidez = 200.0),
+) : AnalisadorImagem {
+    override suspend fun metricas(foto: FotoAvaliacao): MetricasImagem = metricas
+}
+
+/**
+ * Pessoa sintética em pé, vista anterior, com os 33 landmarks do MediaPipe.
+ * Lado ESQUERDO do aluno aparece à DIREITA da imagem (x maior).
+ */
+fun pessoaExemplo(
+    confianca: Double = 0.95,
+    centroX: Double = 0.5,
+    escala: Double = 1.0,
+    deslocY: Double = 0.0,
+): PessoaDetectada {
+    val modelo = mapOf(
+        0 to (0.50 to 0.12),
+        1 to (0.51 to 0.10), 2 to (0.52 to 0.10), 3 to (0.53 to 0.10),
+        4 to (0.49 to 0.10), 5 to (0.48 to 0.10), 6 to (0.47 to 0.10),
+        7 to (0.54 to 0.11), 8 to (0.46 to 0.11),
+        9 to (0.51 to 0.14), 10 to (0.49 to 0.14),
+        11 to (0.58 to 0.25), 12 to (0.42 to 0.25),
+        13 to (0.60 to 0.40), 14 to (0.40 to 0.40),
+        15 to (0.61 to 0.52), 16 to (0.39 to 0.52),
+        17 to (0.61 to 0.55), 18 to (0.39 to 0.55),
+        19 to (0.61 to 0.56), 20 to (0.39 to 0.56),
+        21 to (0.60 to 0.55), 22 to (0.40 to 0.55),
+        23 to (0.55 to 0.52), 24 to (0.45 to 0.52),
+        25 to (0.55 to 0.72), 26 to (0.45 to 0.72),
+        27 to (0.55 to 0.90), 28 to (0.45 to 0.90),
+        29 to (0.55 to 0.93), 30 to (0.45 to 0.93),
+        31 to (0.56 to 0.95), 32 to (0.44 to 0.95),
+    )
+    return PessoaDetectada(
+        modelo.map { (i, xy) ->
+            LandmarkDetectado(
+                indice = i,
+                x = centroX + (xy.first - 0.5) * escala,
+                y = xy.second * escala + deslocY,
+                visibilidade = confianca,
+                presenca = confianca,
+            )
+        }.sortedBy { it.indice }
+    )
 }
 
 class FakeArmazenamentoFotos(

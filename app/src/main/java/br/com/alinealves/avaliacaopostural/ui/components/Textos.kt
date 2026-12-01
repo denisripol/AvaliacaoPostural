@@ -6,6 +6,7 @@ import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
 import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import br.com.alinealves.avaliacaopostural.domain.model.Vista
 import br.com.alinealves.avaliacaopostural.domain.repository.FalhaImportacaoFoto
 import br.com.alinealves.avaliacaopostural.domain.usecase.aluno.ErroAluno
@@ -75,6 +76,41 @@ object Textos {
         MotivoReprovacao.CONFIANCA_BAIXA -> R.string.motivo_confianca_baixa
         MotivoReprovacao.IMAGEM_ESCURA -> R.string.motivo_imagem_escura
         MotivoReprovacao.IMAGEM_BORRADA -> R.string.motivo_imagem_borrada
+    }
+
+    @StringRes
+    fun ponto(tipo: TipoPonto): Int = when (tipo) {
+        TipoPonto.NARIZ -> R.string.ponto_nariz
+        TipoPonto.OLHO_D -> R.string.ponto_olho_d
+        TipoPonto.OLHO_E -> R.string.ponto_olho_e
+        TipoPonto.ORELHA_D -> R.string.ponto_orelha_d
+        TipoPonto.ORELHA_E -> R.string.ponto_orelha_e
+        TipoPonto.OMBRO_D_CENTRO_ARTICULAR -> R.string.ponto_ombro_d
+        TipoPonto.OMBRO_E_CENTRO_ARTICULAR -> R.string.ponto_ombro_e
+        TipoPonto.COTOVELO_D -> R.string.ponto_cotovelo_d
+        TipoPonto.COTOVELO_E -> R.string.ponto_cotovelo_e
+        TipoPonto.PUNHO_D -> R.string.ponto_punho_d
+        TipoPonto.PUNHO_E -> R.string.ponto_punho_e
+        TipoPonto.QUADRIL_D_CENTRO_ARTICULAR -> R.string.ponto_quadril_d
+        TipoPonto.QUADRIL_E_CENTRO_ARTICULAR -> R.string.ponto_quadril_e
+        TipoPonto.JOELHO_D -> R.string.ponto_joelho_d
+        TipoPonto.JOELHO_E -> R.string.ponto_joelho_e
+        TipoPonto.TORNOZELO_D -> R.string.ponto_tornozelo_d
+        TipoPonto.TORNOZELO_E -> R.string.ponto_tornozelo_e
+        TipoPonto.CALCANHAR_D -> R.string.ponto_calcanhar_d
+        TipoPonto.CALCANHAR_E -> R.string.ponto_calcanhar_e
+        TipoPonto.PONTA_PE_D -> R.string.ponto_ponta_pe_d
+        TipoPonto.PONTA_PE_E -> R.string.ponto_ponta_pe_e
+        TipoPonto.C7 -> R.string.ponto_c7
+        TipoPonto.EIAS_D -> R.string.ponto_eias_d
+        TipoPonto.EIAS_E -> R.string.ponto_eias_e
+        TipoPonto.EIPS_D -> R.string.ponto_eips_d
+        TipoPonto.EIPS_E -> R.string.ponto_eips_e
+        TipoPonto.ESCAPULA_ANGULO_INFERIOR_D -> R.string.ponto_escapula_d
+        TipoPonto.ESCAPULA_ANGULO_INFERIOR_E -> R.string.ponto_escapula_e
+        TipoPonto.PROCESSO_ESPINHOSO -> R.string.ponto_processo_espinhoso
+        TipoPonto.TRONCO_ADAMS_D -> R.string.ponto_tronco_adams_d
+        TipoPonto.TRONCO_ADAMS_E -> R.string.ponto_tronco_adams_e
     }
 
     @StringRes

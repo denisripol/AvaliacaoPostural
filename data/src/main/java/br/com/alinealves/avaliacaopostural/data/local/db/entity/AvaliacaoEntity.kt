@@ -7,7 +7,9 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
+import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
 import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import java.time.Instant
 
 @Entity(
@@ -59,6 +61,31 @@ data class FotoAvaliacaoEntity(
     @ColumnInfo(name = "qualidade_ok") val qualidadeOk: Boolean?,
     @ColumnInfo(name = "motivos_reprovacao") val motivosReprovacao: List<MotivoReprovacao>,
     @ColumnInfo(name = "importada_em") val importadaEm: Instant,
+    @ColumnInfo(name = "analisada_em") val analisadaEm: Instant? = null,
+    @ColumnInfo(name = "modelo_pose") val modeloPose: String? = null,
+)
+
+@Entity(
+    tableName = "ponto_anatomico",
+    foreignKeys = [
+        ForeignKey(
+            entity = FotoAvaliacaoEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["foto_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("foto_id")],
+)
+data class PontoAnatomicoEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "foto_id") val fotoId: Long,
+    val tipo: TipoPonto,
+    val x: Double,
+    val y: Double,
+    val confianca: Double?,
+    val origem: OrigemPonto,
+    val ordem: Int,
 )
 
 /** Resultado de consulta: avaliação + quantidade de fotos. */

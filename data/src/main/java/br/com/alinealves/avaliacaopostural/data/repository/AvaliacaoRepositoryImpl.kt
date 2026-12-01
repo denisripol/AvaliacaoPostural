@@ -1,10 +1,13 @@
 package br.com.alinealves.avaliacaopostural.data.repository
 
+import br.com.alinealves.avaliacaopostural.data.local.db.Converters
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.FotoAvaliacaoEntity
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.PontoAnatomicoEntity
 import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.ResumoAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import kotlinx.coroutines.flow.Flow
@@ -38,10 +41,50 @@ class AvaliacaoRepositoryImpl @Inject constructor(
     override suspend fun buscarFoto(avaliacaoId: Long, slot: Int): FotoAvaliacao? =
         dao.buscarFoto(avaliacaoId, slot)?.paraDominio()
 
+    override fun observarFoto(avaliacaoId: Long, slot: Int): Flow<FotoAvaliacao?> =
+        dao.observarFoto(avaliacaoId, slot).map { it?.paraDominio() }.distinctUntilChanged()
+
     override suspend fun salvarFoto(foto: FotoAvaliacao): Long = dao.substituirFoto(foto.paraEntity())
 
     override suspend fun removerFoto(avaliacaoId: Long, slot: Int) = dao.removerFoto(avaliacaoId, slot)
+
+    override fun observarPontos(fotoId: Long): Flow<List<PontoAnatomico>> =
+        dao.observarPontos(fotoId).map { lista -> lista.map { it.paraDominio() } }.distinctUntilChanged()
+
+    override suspend fun salvarAnalise(foto: FotoAvaliacao, pontosIa: List<PontoAnatomico>): Boolean =
+        dao.salvarAnalise(
+            foto = foto.paraEntity(),
+            motivos = conversores.motivosParaTexto(foto.motivosReprovacao),
+            analisadaEm = conversores.instantParaLong(foto.analisadaEm),
+            pontosIa = pontosIa.map { it.paraEntity() },
+        )
+
+    private companion object {
+        val conversores = Converters()
+    }
 }
+
+internal fun PontoAnatomicoEntity.paraDominio() = PontoAnatomico(
+    id = id,
+    fotoId = fotoId,
+    tipo = tipo,
+    x = x,
+    y = y,
+    confianca = confianca,
+    origem = origem,
+    ordem = ordem,
+)
+
+internal fun PontoAnatomico.paraEntity() = PontoAnatomicoEntity(
+    id = id,
+    fotoId = fotoId,
+    tipo = tipo,
+    x = x,
+    y = y,
+    confianca = confianca,
+    origem = origem,
+    ordem = ordem,
+)
 
 internal fun AvaliacaoEntity.paraDominio() = Avaliacao(
     id = id,
@@ -82,6 +125,8 @@ internal fun FotoAvaliacaoEntity.paraDominio() = FotoAvaliacao(
     qualidadeOk = qualidadeOk,
     motivosReprovacao = motivosReprovacao,
     importadaEm = importadaEm,
+    analisadaEm = analisadaEm,
+    modeloPose = modeloPose,
 )
 
 internal fun FotoAvaliacao.paraEntity() = FotoAvaliacaoEntity(
@@ -95,4 +140,6 @@ internal fun FotoAvaliacao.paraEntity() = FotoAvaliacaoEntity(
     qualidadeOk = qualidadeOk,
     motivosReprovacao = motivosReprovacao,
     importadaEm = importadaEm,
+    analisadaEm = analisadaEm,
+    modeloPose = modeloPose,
 )

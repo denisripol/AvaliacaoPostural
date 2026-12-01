@@ -1,14 +1,20 @@
 package br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos
 
 import app.cash.turbine.test
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAnalisadorImagem
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeArmazenamentoFotos
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAvaliacaoRepository
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakePoseDetector
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeProtocoloRepository
 import br.com.alinealves.avaliacaopostural.domain.fakes.RelogioFixo
 import br.com.alinealves.avaliacaopostural.domain.fakes.avaliacaoExemplo
+import br.com.alinealves.avaliacaopostural.domain.fakes.pessoaExemplo
 import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
 import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.pose.DeteccaoPose
 import br.com.alinealves.avaliacaopostural.domain.repository.FalhaImportacaoFoto
+import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnalisarFoto
+import br.com.alinealves.avaliacaopostural.domain.usecase.analise.SlotsPendentesDeAnalise
 import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.ExcluirAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.ObservarAvaliacaoComFotos
 import br.com.alinealves.avaliacaopostural.domain.usecase.foto.ImportarFoto
@@ -30,14 +36,76 @@ class FotosAvaliacaoViewModelTest {
     )
     private val protocolos = FakeProtocoloRepository()
     private val armazenamento = FakeArmazenamentoFotos()
+    private val detector = FakePoseDetector()
+    private val relogio = RelogioFixo()
+    private val importar = ImportarFoto(avaliacoes, protocolos, armazenamento, ValidarFotoBasica(), relogio)
 
     private fun viewModel(id: Long = 1) = FotosAvaliacaoViewModel(
         avaliacaoId = id,
         observarAvaliacao = ObservarAvaliacaoComFotos(avaliacoes, protocolos),
-        importarFoto = ImportarFoto(avaliacoes, protocolos, armazenamento, ValidarFotoBasica(), RelogioFixo()),
+        importarFoto = importar,
         removerFoto = RemoverFoto(avaliacoes, armazenamento),
         excluirAvaliacao = ExcluirAvaliacao(avaliacoes, armazenamento),
+        analisarFoto = AnalisarFoto(avaliacoes, protocolos, detector, FakeAnalisadorImagem(), ValidarFotoBasica(), relogio),
+        slotsPendentes = SlotsPendentesDeAnalise(avaliacoes),
     )
+
+    @Test
+    fun `foto importada e analisada automaticamente`() = runTest {
+        val vm = viewModel()
+        vm.state.test {
+            expectMostRecentItem()
+            vm.onFotoEscolhida(1, "content://a")
+            val s = expectMostRecentItem()
+            val foto = s.dados!!.slots.first().foto!!
+            assertThat(foto.analisada).isTrue()
+            assertThat(foto.qualidadeOk).isTrue()
+            assertThat(s.analisando).isEmpty()
+            assertThat(avaliacoes.pontos.value[foto.id]).isNotEmpty()
+        }
+    }
+
+    @Test
+    fun `ao abrir analisa fotos pendentes`() = runTest {
+        importar(1, 2, "content://antiga") // importada sem análise
+        importar(1, 6, "content://antiga2")
+        val vm = viewModel()
+        vm.state.test {
+            val s = expectMostRecentItem()
+            assertThat(s.dados!!.slots.mapNotNull { it.foto }.all { it.analisada }).isTrue()
+            assertThat(detector.chamadas).isEqualTo(2)
+        }
+    }
+
+    @Test
+    fun `falha na analise avisa e permite reanalisar`() = runTest {
+        detector.falha = "erro"
+        val vm = viewModel()
+        vm.state.test {
+            expectMostRecentItem()
+            vm.onFotoEscolhida(3, "content://a")
+            val s = expectMostRecentItem()
+            assertThat(s.mensagem).isEqualTo(MensagemFotos.FalhaAnalise(3))
+            assertThat(s.dados!!.slots[2].foto!!.analisada).isFalse()
+
+            detector.falha = null
+            vm.reanalisar(3)
+            assertThat(expectMostRecentItem().dados!!.slots[2].foto!!.analisada).isTrue()
+        }
+    }
+
+    @Test
+    fun `pessoa cortada vira aviso de qualidade`() = runTest {
+        detector.deteccao = DeteccaoPose(listOf(pessoaExemplo(deslocY = 0.1)))
+        val vm = viewModel()
+        vm.state.test {
+            expectMostRecentItem()
+            vm.onFotoEscolhida(1, "content://a")
+            val foto = expectMostRecentItem().dados!!.slots.first().foto!!
+            assertThat(foto.qualidadeOk).isFalse()
+            assertThat(foto.motivosReprovacao).contains(MotivoReprovacao.PESSOA_INCOMPLETA)
+        }
+    }
 
     @Test
     fun `estado inicial com 8 slots vazios`() = runTest {

@@ -10,7 +10,11 @@ import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
 import br.com.alinealves.avaliacaopostural.data.local.security.ChaveBancoProvider
 import br.com.alinealves.avaliacaopostural.data.local.security.CriptografiaArquivos
 import br.com.alinealves.avaliacaopostural.data.local.security.TinkProvider
+import br.com.alinealves.avaliacaopostural.data.pose.AnalisadorImagemImpl
+import br.com.alinealves.avaliacaopostural.data.pose.MediaPipePoseDetector
 import br.com.alinealves.avaliacaopostural.data.protocolo.ProtocoloRepositoryImpl
+import br.com.alinealves.avaliacaopostural.domain.pose.AnalisadorImagem
+import br.com.alinealves.avaliacaopostural.domain.pose.PoseDetector
 import br.com.alinealves.avaliacaopostural.data.repository.AlunoRepositoryImpl
 import br.com.alinealves.avaliacaopostural.data.repository.AvaliacaoRepositoryImpl
 import br.com.alinealves.avaliacaopostural.data.repository.ProfissionalRepositoryImpl
@@ -78,4 +82,11 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindProtocoloRepository(impl: ProtocoloRepositoryImpl): ProtocoloRepository
+
+    /** Fase 2: trocar por um detector próprio é só mudar este binding. */
+    @Binds
+    abstract fun bindPoseDetector(impl: MediaPipePoseDetector): PoseDetector
+
+    @Binds
+    abstract fun bindAnalisadorImagem(impl: AnalisadorImagemImpl): AnalisadorImagem
 }

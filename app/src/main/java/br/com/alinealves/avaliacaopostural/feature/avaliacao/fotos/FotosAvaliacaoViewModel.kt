@@ -3,6 +3,8 @@ package br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.alinealves.avaliacaopostural.domain.repository.FalhaImportacaoFoto
+import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnalisarFoto
+import br.com.alinealves.avaliacaopostural.domain.usecase.analise.SlotsPendentesDeAnalise
 import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.AvaliacaoComFotos
 import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.ExcluirAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.ObservarAvaliacaoComFotos
@@ -29,22 +31,26 @@ sealed interface MensagemFotos {
     data class FalhaImportacao(val slot: Int, val motivo: FalhaImportacaoFoto.Motivo) : MensagemFotos
     data object AvaliacaoBloqueada : MensagemFotos
     data class FotosExcedentes(val ignoradas: Int) : MensagemFotos
+    data class FalhaAnalise(val slot: Int) : MensagemFotos
 }
 
 data class FotosAvaliacaoUiState(
     val carregando: Boolean = true,
     val dados: AvaliacaoComFotos? = null,
     val importando: Set<Int> = emptySet(),
+    val analisando: Set<Int> = emptySet(),
     val mensagem: MensagemFotos? = null,
     val confirmandoExclusao: Boolean = false,
     val excluida: Boolean = false,
 ) {
     val naoEncontrada: Boolean get() = !carregando && dados == null && !excluida
     val editavel: Boolean get() = dados?.avaliacao?.editavel == true
+    fun ocupado(slot: Int): Boolean = slot in importando || slot in analisando
 }
 
 private data class Transitorio(
     val importando: Set<Int> = emptySet(),
+    val analisando: Set<Int> = emptySet(),
     val mensagem: MensagemFotos? = null,
     val confirmandoExclusao: Boolean = false,
     val excluida: Boolean = false,
@@ -57,6 +63,8 @@ class FotosAvaliacaoViewModel @AssistedInject constructor(
     private val importarFoto: ImportarFoto,
     private val removerFoto: RemoverFoto,
     private val excluirAvaliacao: ExcluirAvaliacao,
+    private val analisarFoto: AnalisarFoto,
+    private val slotsPendentes: SlotsPendentesDeAnalise,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -66,8 +74,11 @@ class FotosAvaliacaoViewModel @AssistedInject constructor(
 
     private val transitorio = MutableStateFlow(Transitorio())
 
-    /** Importações em sequência: decodificar várias fotos grandes ao mesmo tempo estoura a memória. */
-    private val filaImportacao = Mutex()
+    /**
+     * Importação e análise em fila única: decodificar várias fotos grandes ao mesmo tempo
+     * estoura a memória, e o detector de pose processa uma imagem por vez.
+     */
+    private val fila = Mutex()
 
     val state: StateFlow<FotosAvaliacaoUiState> = combine(
         observarAvaliacao(avaliacaoId),
@@ -77,11 +88,38 @@ class FotosAvaliacaoViewModel @AssistedInject constructor(
             carregando = false,
             dados = dados,
             importando = t.importando,
+            analisando = t.analisando,
             mensagem = t.mensagem,
             confirmandoExclusao = t.confirmandoExclusao,
             excluida = t.excluida,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FotosAvaliacaoUiState())
+
+    init {
+        // Fotos importadas sem análise (versão anterior do app, ou análise interrompida).
+        viewModelScope.launch {
+            val pendentes = slotsPendentes(avaliacaoId)
+            transitorio.update { it.copy(analisando = it.analisando + pendentes) }
+            pendentes.forEach { analisar(it) }
+        }
+    }
+
+    /** Roda a análise de novo (ex.: depois de uma falha). */
+    fun reanalisar(slot: Int) {
+        if (state.value.ocupado(slot)) return
+        transitorio.update { it.copy(analisando = it.analisando + slot) }
+        viewModelScope.launch { analisar(slot) }
+    }
+
+    private suspend fun analisar(slot: Int) {
+        val resultado = fila.withLock { analisarFoto(avaliacaoId, slot) }
+        transitorio.update {
+            it.copy(
+                analisando = it.analisando - slot,
+                mensagem = if (resultado is AnalisarFoto.Resultado.Falha) MensagemFotos.FalhaAnalise(slot) else it.mensagem,
+            )
+        }
+    }
 
     /** Foto escolhida no Photo Picker para um slot específico. */
     fun onFotoEscolhida(slot: Int, uri: String) {
@@ -111,15 +149,24 @@ class FotosAvaliacaoViewModel @AssistedInject constructor(
         }
     }
 
+    /** Importa e, se deu certo, já analisa (controle de qualidade automático). */
     private suspend fun importar(slot: Int, uri: String) {
-        val resultado = filaImportacao.withLock { importarFoto(avaliacaoId, slot, uri) }
+        val resultado = fila.withLock { importarFoto(avaliacaoId, slot, uri) }
+        val sucesso = resultado is ImportarFoto.Resultado.Sucesso
         val mensagem = when (resultado) {
             is ImportarFoto.Resultado.Sucesso -> null
             is ImportarFoto.Resultado.Falha -> MensagemFotos.FalhaImportacao(slot, resultado.motivo)
             ImportarFoto.Resultado.AvaliacaoNaoEditavel -> MensagemFotos.AvaliacaoBloqueada
             ImportarFoto.Resultado.SlotInvalido -> null
         }
-        transitorio.update { it.copy(importando = it.importando - slot, mensagem = mensagem ?: it.mensagem) }
+        transitorio.update {
+            it.copy(
+                importando = it.importando - slot,
+                analisando = if (sucesso) it.analisando + slot else it.analisando,
+                mensagem = mensagem ?: it.mensagem,
+            )
+        }
+        if (sucesso) analisar(slot)
     }
 
     fun remover(slot: Int) {

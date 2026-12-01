@@ -25,3 +25,7 @@ data class NovaAvaliacao(val alunoId: Long) : Rota
 
 @Serializable
 data class FotosAvaliacao(val avaliacaoId: Long) : Rota
+
+/** Foto com os pontos detectados pela IA desenhados por cima. */
+@Serializable
+data class PontosFoto(val avaliacaoId: Long, val slot: Int) : Rota

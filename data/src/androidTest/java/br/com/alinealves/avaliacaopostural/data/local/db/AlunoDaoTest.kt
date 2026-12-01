@@ -6,10 +6,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AlunoEntity
 import br.com.alinealves.avaliacaopostural.data.repository.AlunoRepositoryImpl
 import br.com.alinealves.avaliacaopostural.data.repository.AvaliacaoRepositoryImpl
+import br.com.alinealves.avaliacaopostural.data.repository.paraEntity
 import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
 import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
+import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
+import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
+import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.first
@@ -99,5 +103,43 @@ class AlunoDaoTest {
 
         assertThat(avaliacoes.buscar(avaliacaoId)).isNull()
         assertThat(avaliacoes.buscarFoto(avaliacaoId, 1)).isNull()
+    }
+
+    @Test
+    fun salvarAnaliseSubstituiPontosDaIaEPreservaManuais() = runTest {
+        val alunoId = db.alunoDao().upsert(entity("Diego"))
+        val avaliacoes = AvaliacaoRepositoryImpl(db.avaliacaoDao())
+        val instante = Instant.parse("2026-12-01T12:00:00Z")
+        val avaliacaoId = avaliacoes.criar(
+            Avaliacao(alunoId = alunoId, data = instante, protocoloVersao = "1", consentimentoEm = instante, consentimentoVersao = "1")
+        )
+        val fotoId = avaliacoes.salvarFoto(
+            FotoAvaliacao(
+                avaliacaoId = avaliacaoId, slot = 1, caminhoArquivo = "fotos/x.enc",
+                larguraPx = 1080, alturaPx = 1920, importadaEm = instante,
+            )
+        )
+        val foto = avaliacoes.buscarFoto(avaliacaoId, 1)!!
+        fun ia(tipo: TipoPonto, x: Double) =
+            PontoAnatomico(fotoId = fotoId, tipo = tipo, x = x, y = 0.5, confianca = 0.9, origem = OrigemPonto.IA)
+
+        val analisada = foto.copy(qualidadeOk = true, analisadaEm = instante, modeloPose = "teste")
+        assertThat(avaliacoes.salvarAnalise(analisada, listOf(ia(TipoPonto.NARIZ, 0.5)))).isTrue()
+        db.avaliacaoDao().inserirPontos(
+            listOf(PontoAnatomico(fotoId = fotoId, tipo = TipoPonto.C7, x = 0.5, y = 0.2, confianca = null, origem = OrigemPonto.MANUAL).paraEntity())
+        )
+        assertThat(avaliacoes.salvarAnalise(analisada, listOf(ia(TipoPonto.NARIZ, 0.6)))).isTrue()
+
+        val pontos = avaliacoes.observarPontos(fotoId).first()
+        assertThat(pontos.map { it.tipo }).containsExactly(TipoPonto.C7, TipoPonto.NARIZ)
+        assertThat(pontos.single { it.tipo == TipoPonto.NARIZ }.x).isEqualTo(0.6)
+        assertThat(avaliacoes.buscarFoto(avaliacaoId, 1)!!.modeloPose).isEqualTo("teste")
+
+        // Arquivo diferente (foto trocada): nada é gravado.
+        assertThat(avaliacoes.salvarAnalise(analisada.copy(caminhoArquivo = "outro"), emptyList())).isFalse()
+
+        // Trocar a foto apaga os pontos da anterior (cascata).
+        avaliacoes.salvarFoto(foto.copy(caminhoArquivo = "fotos/y.enc"))
+        assertThat(avaliacoes.observarPontos(fotoId).first()).isEmpty()
     }
 }

@@ -126,6 +126,57 @@
     <string name="motivo_imagem_escura">Imagem muito escura.</string>
     <string name="motivo_imagem_borrada">Imagem borrada.</string>
 
+    <string name="fotos_analisando">Analisando…</string>
+    <string name="fotos_slot_pendente">Não analisada</string>
+    <string name="fotos_ver_pontos">Ver pontos detectados</string>
+    <string name="fotos_reanalisar">Analisar novamente</string>
+    <string name="fotos_falha_analise">Foto %1$d: não foi possível analisar. Tente \"Analisar novamente\".</string>
+
+    <!-- Pontos detectados -->
+    <string name="pontos_mostrar">Pontos</string>
+    <string name="pontos_esqueleto">Linhas</string>
+    <string name="pontos_legenda_ok">≥ 60%</string>
+    <string name="pontos_legenda_baixa">Confiança baixa</string>
+    <string name="pontos_aviso_ia">Pontos da IA são aproximados e serão revisados pelo profissional. Ombro e quadril indicam o centro da articulação, não o acrômio nem a EIAS.</string>
+    <string name="pontos_ia_titulo">Aproximados por IA</string>
+    <string name="pontos_manuais_titulo">A marcar pelo profissional</string>
+    <string name="pontos_manual_pendente">A IA não detecta este ponto; ele será marcado manualmente na revisão.</string>
+    <string name="pontos_nenhum">Nenhuma pessoa detectada nesta foto.</string>
+    <string name="pontos_confianca">Confiança %1$d%%</string>
+    <string name="pontos_confianca_fora">Confiança %1$d%% · fora da foto</string>
+
+    <string name="ponto_nariz">Nariz</string>
+    <string name="ponto_olho_d">Olho direito</string>
+    <string name="ponto_olho_e">Olho esquerdo</string>
+    <string name="ponto_orelha_d">Orelha direita</string>
+    <string name="ponto_orelha_e">Orelha esquerda</string>
+    <string name="ponto_ombro_d">Ombro direito (centro articular)</string>
+    <string name="ponto_ombro_e">Ombro esquerdo (centro articular)</string>
+    <string name="ponto_cotovelo_d">Cotovelo direito</string>
+    <string name="ponto_cotovelo_e">Cotovelo esquerdo</string>
+    <string name="ponto_punho_d">Punho direito</string>
+    <string name="ponto_punho_e">Punho esquerdo</string>
+    <string name="ponto_quadril_d">Quadril direito (centro articular)</string>
+    <string name="ponto_quadril_e">Quadril esquerdo (centro articular)</string>
+    <string name="ponto_joelho_d">Joelho direito</string>
+    <string name="ponto_joelho_e">Joelho esquerdo</string>
+    <string name="ponto_tornozelo_d">Tornozelo direito</string>
+    <string name="ponto_tornozelo_e">Tornozelo esquerdo</string>
+    <string name="ponto_calcanhar_d">Calcanhar direito</string>
+    <string name="ponto_calcanhar_e">Calcanhar esquerdo</string>
+    <string name="ponto_ponta_pe_d">Ponta do pé direito</string>
+    <string name="ponto_ponta_pe_e">Ponta do pé esquerdo</string>
+    <string name="ponto_c7">C7 (processo espinhoso)</string>
+    <string name="ponto_eias_d">EIAS direita</string>
+    <string name="ponto_eias_e">EIAS esquerda</string>
+    <string name="ponto_eips_d">EIPS direita</string>
+    <string name="ponto_eips_e">EIPS esquerda</string>
+    <string name="ponto_escapula_d">Ângulo inferior da escápula direita</string>
+    <string name="ponto_escapula_e">Ângulo inferior da escápula esquerda</string>
+    <string name="ponto_processo_espinhoso">Processos espinhosos (coluna)</string>
+    <string name="ponto_tronco_adams_d">Tronco, lado direito (Adams)</string>
+    <string name="ponto_tronco_adams_e">Tronco, lado esquerdo (Adams)</string>
+
     <string name="vista_anterior">Anterior</string>
     <string name="vista_posterior">Posterior</string>
     <string name="vista_lateral_d">Lateral direita</string>

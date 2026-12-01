@@ -7,6 +7,7 @@ import androidx.room.Transaction
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoComTotalFotos
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.FotoAvaliacaoEntity
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.PontoAnatomicoEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -49,10 +50,53 @@ interface AvaliacaoDao {
     @Insert
     suspend fun inserirFoto(foto: FotoAvaliacaoEntity): Long
 
-    /** Um slot tem no máximo uma foto (índice único avaliacao_id + slot). */
+    /** Um slot tem no máximo uma foto (índice único avaliacao_id + slot). Pontos da anterior caem em cascata. */
     @Transaction
     suspend fun substituirFoto(foto: FotoAvaliacaoEntity): Long {
         removerFoto(foto.avaliacaoId, foto.slot)
         return inserirFoto(foto.copy(id = 0))
+    }
+
+    @Query("SELECT * FROM foto_avaliacao WHERE avaliacao_id = :avaliacaoId AND slot = :slot")
+    fun observarFoto(avaliacaoId: Long, slot: Int): Flow<FotoAvaliacaoEntity?>
+
+    @Query("SELECT * FROM ponto_anatomico WHERE foto_id = :fotoId ORDER BY tipo, ordem")
+    fun observarPontos(fotoId: Long): Flow<List<PontoAnatomicoEntity>>
+
+    /** Atualiza a análise só se a foto ainda é a mesma (mesmo id e mesmo arquivo). Retorna linhas afetadas. */
+    @Query(
+        """
+        UPDATE foto_avaliacao
+        SET qualidade_ok = :qualidadeOk, motivos_reprovacao = :motivos, analisada_em = :analisadaEm, modelo_pose = :modeloPose
+        WHERE id = :fotoId AND caminho_arquivo = :caminho
+        """
+    )
+    suspend fun atualizarAnalise(
+        fotoId: Long,
+        caminho: String,
+        qualidadeOk: Boolean?,
+        motivos: String?,
+        analisadaEm: Long?,
+        modeloPose: String?,
+    ): Int
+
+    @Query("DELETE FROM ponto_anatomico WHERE foto_id = :fotoId AND origem = 'IA'")
+    suspend fun removerPontosIa(fotoId: Long)
+
+    @Insert
+    suspend fun inserirPontos(pontos: List<PontoAnatomicoEntity>)
+
+    @Transaction
+    suspend fun salvarAnalise(
+        foto: FotoAvaliacaoEntity,
+        motivos: String?,
+        analisadaEm: Long?,
+        pontosIa: List<PontoAnatomicoEntity>,
+    ): Boolean {
+        val linhas = atualizarAnalise(foto.id, foto.caminhoArquivo, foto.qualidadeOk, motivos, analisadaEm, foto.modeloPose)
+        if (linhas == 0) return false
+        removerPontosIa(foto.id)
+        inserirPontos(pontosIa.map { it.copy(id = 0, fotoId = foto.id) })
+        return true
     }
 }
