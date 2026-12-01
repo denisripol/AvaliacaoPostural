@@ -1,0 +1,66 @@
+# CLAUDE.md — Avaliação Postural com IA (Android)
+
+Requisitos completos: `PROMPT_AVALIACAO_POSTURAL.md`. Este arquivo é o resumo para consulta rápida.
+Em caso de conflito, o PROMPT prevalece. Responder ao usuário em **português**.
+
+## Objetivo
+App Android que recebe 8 fotos do aluno, aplica um **simetrógrafo digital** (grade + linha de prumo),
+detecta pontos anatômicos no aparelho, mede desvios, classifica por regras e gera **conclusão preliminar**.
+**O profissional sempre revisa, corrige e aprova.** A IA é assistente; a decisão é do profissional.
+
+## Stack (obrigatória)
+- Kotlin, Jetpack Compose + Material 3
+- MVVM + Clean Architecture (`ui` / `domain` / `data`), DI com **Hilt**
+- **MediaPipe Tasks Vision**: `PoseLandmarker` (modo IMAGE, `pose_landmarker_full`/`heavy`) e `ImageSegmenter` — tudo **on-device**
+- Photo Picker (seleção múltipla); CameraX só na fase 2
+- **Room** + armazenamento **interno** e criptografado para imagens (nunca pasta pública)
+- PDF com `android.graphics.pdf.PdfDocument`
+- Coroutines + Flow
+- minSdk 26, targetSdk/compileSdk 37
+- Testes: JUnit; **obrigatórios** para toda a geometria (`domain/geometry`) e para o motor de regras
+- Sem bibliotecas pagas. **Nenhuma chave de API no APK.** Sem analytics de terceiros. 100% offline no MVP.
+
+## Regras de arquitetura
+- `domain` é Kotlin puro (sem Android). Geometria e motor de regras vivem lá, com testes.
+- Detecção de pontos sempre atrás da interface `PoseDetector` (trocável por modelo próprio na fase 2).
+- Redação da conclusão atrás de `ConclusionWriter`: `TemplateConclusionWriter` (MVP) e
+  `LlmConclusionWriter` (fase 2, chama **nosso backend**, nunca o provedor de LLM; envia só achados estruturados, sem fotos e sem nome).
+- Coordenadas de pontos sempre **normalizadas 0–1 em relação à imagem original** (atenção a EXIF, escala, letterboxing).
+- Ombro/quadril do MediaPipe = **centro articular**, não acrômio/EIAS. Nomear explicitamente no código
+  (ex.: `ombroCentroArticular`) e no relatório ("aproximado por IA" vs "marcado pelo profissional").
+- Pontos não detectados pelo MediaPipe (C7, EIAS, EIPS, ângulos inferiores das escápulas, processos espinhosos) → marcação manual guiada.
+- Medidas automáticas sempre sobre a foto original, nunca sobre segmentos recortados/movidos.
+
+## Arquivos configuráveis (assets)
+- `assets/protocol/protocolo_padrao.json` — 8 slots: `id`, `nome`, `vista` (ANTERIOR, POSTERIOR, LATERAL_D, LATERAL_E, ADAMS, OUTRA), `instrucoes_de_foto`, `pontos_necessarios`, `medidas`, `regra_linha_prumo`. Slots 6–8 a definir com o cliente.
+- `assets/rules/regras_v1.json` — versionado; faixas normal/leve/moderado/acentuado, texto, fonte. Valores iniciais são **placeholders com `"revisar": true`**. **Nunca inventar valores clínicos como definitivos.**
+
+## Segurança do texto da conclusão
+- Usar "sugere", "compatível com", "observa-se"; **nunca "diagnóstico"**.
+- Cada frase referencia a medida que a sustenta.
+- Achado que depende de ponto com confiança < 0,6 fica bloqueado até o profissional confirmar o ponto.
+- Laudo registra versão do app, do modelo de pose e do arquivo de regras.
+- **PDF só com status APROVADA.**
+
+## Modelo de dados (Room)
+`Aluno`, `Avaliacao` (status RASCUNHO | EM_REVISAO | APROVADA), `FotoAvaliacao`, `PontoAnatomico` (origem IA | MANUAL | AJUSTADO),
+`Medida`, `Achado` (SUGERIDO | ACEITO | EDITADO | REMOVIDO). Excluir aluno apaga em cascata fotos, pontos e avaliações (inclusive arquivos).
+
+## LGPD
+Dados e fotos criptografados no armazenamento interno; consentimento obrigatório antes de carregar fotos;
+opção de borrar rosto no PDF; nada sai do aparelho no MVP.
+
+## Fluxo de trabalho (seção 11)
+Etapas pequenas. Ao fim de cada etapa: **compilar, rodar testes, resumir o que foi feito e como testar**.
+1 Esqueleto (Hilt, Room, navegação, alunos) · 2 Fotos (consentimento, 8 slots, EXIF, armazenamento) ·
+3 Pose (MediaPipe, qualidade, pontos) · 4 Simetrógrafo · 5 Revisão (pontos arrastáveis, manual, zoom) ·
+5.1 Recorte de segmentos · 6 Medidas e regras · 7 Conclusão e aprovação · 8 PDF e histórico.
+Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno, iOS, modelo próprio (só deixar interfaces).
+
+## Comandos (Windows)
+- Build: `./gradlew assembleDebug`
+- Testes unitários: `./gradlew test`
+- Lint: `./gradlew lint`
+
+## Estado atual
+- Etapa 1: planejamento apresentado, aguardando aprovação (2026-12-01).
