@@ -86,6 +86,7 @@ import br.com.alinealves.avaliacaopostural.domain.model.RegraLinhaPrumo
 import br.com.alinealves.avaliacaopostural.domain.model.Vista
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnaliseFoto
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.ItemRevisao
+import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.LinhaMedida
 import br.com.alinealves.avaliacaopostural.ui.components.FotoCifrada
 import br.com.alinealves.avaliacaopostural.ui.components.Textos
 import kotlin.math.roundToInt
@@ -326,6 +327,14 @@ private fun Painel(
             Ferramenta.Calibracao -> item { CartaoCalibracao(sim, vm) }
             is Ferramenta.MarcarPonto -> item { CartaoMarcacao(f, vm) }
             Ferramenta.Nenhuma -> Unit
+        }
+
+        // ---------- medidas (recalculadas ao vivo) ----------
+        if (state.medidas.isNotEmpty()) {
+            item { Titulo(stringResource(R.string.medidas_titulo)) }
+            item { Nota(stringResource(R.string.medidas_nota)) }
+            items(state.medidas, key = { "medida-${it.medida.codigo}-${it.medida.componente}" }) { LinhaMedida(it) }
+            item { HorizontalDivider(Modifier.padding(top = 8.dp)) }
         }
 
         // ---------- revisão de pontos ----------

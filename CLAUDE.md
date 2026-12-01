@@ -154,6 +154,26 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   Pincel é aplicado à máscara só ao confirmar. Captura via `rememberGraphicsLayer().toImageBitmap()` → JPEG cifrado.
   Medidas NUNCA usam as peças movidas.
 
+## Medidas e regras (Etapa 6)
+- `CalculoMedidas` (domain/geometry, puro, testado): as 12 medidas da seção 7 em PIXELS do sistema corrigido, com pontos
+  efetivos (profissional > IA). `Medida.valor` = MAGNITUDE com 1 casa + `direcao` (enum `Direcao`, significado por medida),
+  exceto ANTERIORIZACAO_CABECA = ângulo craniovertebral bruto (menor = pior). Desníveis trazem `valorCm` quando calibrado;
+  distâncias (DESVIO_LATERAL_CORPO, ALINHAMENTO_PRUMO) exigem calibração (`SEM_CALIBRACAO`). Medidas com mais de um valor
+  usam `ComponenteMedida` (D/E, OMBROS/PELVE, ORELHA..TORNOZELO). Sentido do olhar nas laterais: calcanhar→ponta do pé,
+  senão nariz×orelha. `aproximada` = centro articular no lugar do ponto anatômico (pelve sem EIAS; retropé).
+  `Medida.bloqueada` = usa ponto IA com confiança < 0,6 (seção 8).
+- Decisões: GIBOSIDADE = ângulo da reta TRONCO_ADAMS D–E com a horizontal (tipo escoliômetro) + lado mais alto;
+  valgo/varo = joelho/calcanhar em direção à (ou para longe da) linha média; CVA medido para a frente do aluno.
+- Regras: `data/src/main/assets/rules/regras_v1.json` → `RegrasParser` (valida enums, faixas [min,max) sem sobreposição,
+  placeholders `{valor} {valor_cm} {componente} {classificacao}`, proíbe "diagnóstico"). Teste lê o arquivo real e exige
+  regra para toda medida. TODAS as faixas são placeholders `"revisar": true`. Regra filtra por componente e/ou direção;
+  texto por direção. Padrões (síndromes cruzadas) = todas as condições (regra + mínima + direção) atendidas.
+- `MotorRegras.avaliar` → `ResultadoRegras` (medidas classificadas, achados ≠ NORMAL com `chave` estável, padrões).
+  `ObservarResultadoAvaliacao` recalcula tudo a cada mudança; NADA é gravado (tabelas Medida/Achado e `regrasVersao`
+  ficam para a Etapa 7, como "fotografia" na aprovação).
+- UI: painel "Medidas desta foto" na `FotoPontosScreen` (ao vivo durante o arraste); tela `AchadosScreen`
+  (rota `AchadosAvaliacao`, botão "Medidas e achados" nas fotos) com aviso de faixas provisórias, bloqueios e padrões.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
@@ -163,5 +183,7 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Etapa 4 concluída (2026-12-01): simetrógrafo digital completo (grade, prumo arrastável, níveis, calibração, inclinação).
 - Etapa 5 concluída (2026-12-01): pontos arrastáveis, marcação manual guiada, confirmar/remover, zoom/pan, recálculo ao vivo.
 - Etapa 5.1 concluída (2026-12-01): recorte automático (9 segmentos) e por laço, pincel, camadas, espelho, transparência, captura.
-- Ainda não validado em aparelho real (Etapas 2–5.1): o usuário não reportou testes no dispositivo.
-- Próxima: Etapa 6 (módulo de geometria das medidas com testes, motor de regras com JSON, lista de achados).
+- Etapa 6 concluída (2026-12-01): 12 medidas, regras_v1.json (provisório), motor de regras, padrões, lista de achados.
+- Ainda não validado em aparelho real (Etapas 2–6): o usuário não reportou testes no dispositivo.
+- Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas.
+- Próxima: Etapa 7 (ConclusionWriter/template, edição item a item dos achados, aprovação; gravar Medida/Achado e regrasVersao).

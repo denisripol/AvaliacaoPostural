@@ -30,6 +30,10 @@ data class FotosAvaliacao(val avaliacaoId: Long) : Rota
 @Serializable
 data class PontosFoto(val avaliacaoId: Long, val slot: Int) : Rota
 
+/** Medidas, classificação e achados de todas as fotos da avaliação (Etapa 6). */
+@Serializable
+data class AchadosAvaliacao(val avaliacaoId: Long) : Rota
+
 /** Recorte de segmentos corporais de uma foto (seção 5A). */
 @Serializable
 data class RecorteFoto(val avaliacaoId: Long, val slot: Int) : Rota

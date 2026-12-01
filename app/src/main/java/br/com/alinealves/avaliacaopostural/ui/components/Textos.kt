@@ -2,7 +2,13 @@ package br.com.alinealves.avaliacaopostural.ui.components
 
 import androidx.annotation.StringRes
 import br.com.alinealves.avaliacaopostural.R
+import br.com.alinealves.avaliacaopostural.domain.model.CodigoMedida
+import br.com.alinealves.avaliacaopostural.domain.model.ComponenteMedida
+import br.com.alinealves.avaliacaopostural.domain.model.Direcao
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
+import br.com.alinealves.avaliacaopostural.domain.model.OrigemMedida
+import br.com.alinealves.avaliacaopostural.domain.model.UnidadeMedida
+import br.com.alinealves.avaliacaopostural.domain.rules.Classificacao
 import br.com.alinealves.avaliacaopostural.domain.model.MotivoReprovacao
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
@@ -131,6 +137,81 @@ object Textos {
         TipoPonto.PROCESSO_ESPINHOSO -> R.string.dica_processos
         TipoPonto.TRONCO_ADAMS_D, TipoPonto.TRONCO_ADAMS_E -> R.string.dica_adams
         else -> if (tipo.detectadoPorIa) R.string.dica_ia else null
+    }
+
+    @StringRes
+    fun medida(codigo: CodigoMedida): Int = when (codigo) {
+        CodigoMedida.INCLINACAO_CABECA -> R.string.medida_inclinacao_cabeca
+        CodigoMedida.DESNIVEL_OMBROS -> R.string.medida_desnivel_ombros
+        CodigoMedida.DESNIVEL_PELVICO -> R.string.medida_desnivel_pelvico
+        CodigoMedida.ALINHAMENTO_JOELHOS -> R.string.medida_alinhamento_joelhos
+        CodigoMedida.DESVIO_LATERAL_CORPO -> R.string.medida_desvio_lateral
+        CodigoMedida.DESNIVEL_ESCAPULAS -> R.string.medida_desnivel_escapulas
+        CodigoMedida.RETROPE -> R.string.medida_retrope
+        CodigoMedida.ALINHAMENTO_PRUMO -> R.string.medida_alinhamento_prumo
+        CodigoMedida.ANTERIORIZACAO_CABECA -> R.string.medida_anteriorizacao_cabeca
+        CodigoMedida.ANGULO_JOELHO_LATERAL -> R.string.medida_joelho_lateral
+        CodigoMedida.INCLINACAO_PELVE_LATERAL -> R.string.medida_pelve_lateral
+        CodigoMedida.GIBOSIDADE -> R.string.medida_gibosidade
+    }
+
+    /** null = medida de um valor só. */
+    @StringRes
+    fun componente(c: ComponenteMedida): Int? = when (c) {
+        ComponenteMedida.UNICO -> null
+        ComponenteMedida.DIREITO -> R.string.componente_direito
+        ComponenteMedida.ESQUERDO -> R.string.componente_esquerdo
+        ComponenteMedida.OMBROS -> R.string.componente_ombros
+        ComponenteMedida.PELVE -> R.string.componente_pelve
+        ComponenteMedida.ORELHA -> R.string.componente_orelha
+        ComponenteMedida.OMBRO -> R.string.componente_ombro
+        ComponenteMedida.QUADRIL -> R.string.componente_quadril
+        ComponenteMedida.JOELHO -> R.string.componente_joelho
+        ComponenteMedida.TORNOZELO -> R.string.componente_tornozelo
+    }
+
+    /** O sentido D/E significa coisas diferentes conforme a medida (ver [Direcao]). */
+    @StringRes
+    fun direcao(codigo: CodigoMedida, d: Direcao): Int = when (d) {
+        Direcao.DIREITA -> when (codigo) {
+            CodigoMedida.GIBOSIDADE -> R.string.direcao_mais_alto_d
+            CodigoMedida.DESVIO_LATERAL_CORPO, CodigoMedida.INCLINACAO_CABECA -> R.string.direcao_para_direita
+            else -> R.string.direcao_mais_baixo_d
+        }
+        Direcao.ESQUERDA -> when (codigo) {
+            CodigoMedida.GIBOSIDADE -> R.string.direcao_mais_alto_e
+            CodigoMedida.DESVIO_LATERAL_CORPO, CodigoMedida.INCLINACAO_CABECA -> R.string.direcao_para_esquerda
+            else -> R.string.direcao_mais_baixo_e
+        }
+        Direcao.ANTERIOR -> R.string.direcao_anterior
+        Direcao.POSTERIOR -> R.string.direcao_posterior
+        Direcao.VALGO -> R.string.direcao_valgo
+        Direcao.VARO -> R.string.direcao_varo
+        Direcao.FLEXO -> R.string.direcao_flexo
+        Direcao.HIPEREXTENSAO -> R.string.direcao_hiperextensao
+        Direcao.ANTEVERSAO -> R.string.direcao_anteversao
+        Direcao.RETROVERSAO -> R.string.direcao_retroversao
+    }
+
+    @StringRes
+    fun classificacao(c: Classificacao): Int = when (c) {
+        Classificacao.NORMAL -> R.string.classificacao_normal
+        Classificacao.LEVE -> R.string.classificacao_leve
+        Classificacao.MODERADO -> R.string.classificacao_moderado
+        Classificacao.ACENTUADO -> R.string.classificacao_acentuado
+    }
+
+    @StringRes
+    fun origem(o: OrigemMedida): Int = when (o) {
+        OrigemMedida.IA -> R.string.medida_origem_ia
+        OrigemMedida.PROFISSIONAL -> R.string.medida_origem_profissional
+        OrigemMedida.MISTA -> R.string.medida_origem_mista
+    }
+
+    /** "4,5°" ou "2,0 cm". */
+    fun valor(v: Double, unidade: UnidadeMedida): String = when (unidade) {
+        UnidadeMedida.GRAUS -> "${umaCasa(v)}°"
+        UnidadeMedida.CM -> "${umaCasa(v)} cm"
     }
 
     @StringRes

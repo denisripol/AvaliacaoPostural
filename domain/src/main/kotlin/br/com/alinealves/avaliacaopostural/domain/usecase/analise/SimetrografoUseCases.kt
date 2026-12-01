@@ -1,7 +1,9 @@
 package br.com.alinealves.avaliacaopostural.domain.usecase.analise
 
 import br.com.alinealves.avaliacaopostural.domain.geometry.AjustesSimetrografo
+import br.com.alinealves.avaliacaopostural.domain.geometry.CalculoMedidas
 import br.com.alinealves.avaliacaopostural.domain.geometry.CalculoSimetrografo
+import br.com.alinealves.avaliacaopostural.domain.model.Medida
 import br.com.alinealves.avaliacaopostural.domain.geometry.Simetrografo
 import br.com.alinealves.avaliacaopostural.domain.geometry.TamanhoGrade
 import br.com.alinealves.avaliacaopostural.domain.repository.AlunoRepository
@@ -31,6 +33,14 @@ data class AnaliseFoto(
             tamanhoGrade = tamanho,
         )
     }
+
+    /** Medidas da vista (seção 7) sobre a foto original, no sistema corrigido de [simetrografo]. */
+    fun medidas(simetrografo: Simetrografo): List<Medida> = CalculoMedidas.calcular(
+        vista = fotoComPontos.slot.vista,
+        codigos = fotoComPontos.slot.medidas,
+        pontos = fotoComPontos.pontos,
+        simetrografo = simetrografo,
+    )
 }
 
 class ObservarAnaliseFoto @Inject constructor(

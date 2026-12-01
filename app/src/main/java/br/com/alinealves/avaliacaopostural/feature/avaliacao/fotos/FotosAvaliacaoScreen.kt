@@ -79,6 +79,7 @@ fun FotosAvaliacaoRoute(
     avaliacaoId: Long,
     onVoltar: () -> Unit,
     onVerPontos: (slot: Int) -> Unit,
+    onVerAchados: () -> Unit,
     viewModel: FotosAvaliacaoViewModel = hiltViewModel<FotosAvaliacaoViewModel, FotosAvaliacaoViewModel.Factory>(
         creationCallback = { it.create(avaliacaoId) },
     ),
@@ -112,6 +113,7 @@ fun FotosAvaliacaoRoute(
         onRemover = viewModel::remover,
         onReanalisar = viewModel::reanalisar,
         onVerPontos = onVerPontos,
+        onVerAchados = onVerAchados,
         onMensagemExibida = viewModel::mensagemExibida,
         onPedirExclusao = viewModel::pedirExclusao,
         onConfirmarExclusao = viewModel::confirmarExclusao,
@@ -129,6 +131,7 @@ fun FotosAvaliacaoScreen(
     onRemover: (Int) -> Unit,
     onReanalisar: (Int) -> Unit,
     onVerPontos: (Int) -> Unit,
+    onVerAchados: () -> Unit,
     onMensagemExibida: () -> Unit,
     onPedirExclusao: () -> Unit,
     onConfirmarExclusao: () -> Unit,
@@ -194,6 +197,7 @@ fun FotosAvaliacaoScreen(
                     editavel = state.editavel,
                     onEscolherVarias = onEscolherVarias,
                     onAbrirSlot = { slotAberto = it },
+                    onVerAchados = onVerAchados,
                 )
             }
         }
@@ -247,6 +251,7 @@ private fun GradeSlots(
     editavel: Boolean,
     onEscolherVarias: () -> Unit,
     onAbrirSlot: (Int) -> Unit,
+    onVerAchados: () -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
@@ -255,7 +260,7 @@ private fun GradeSlots(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias)
+            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias, onVerAchados)
         }
         items(dados.slots, key = { it.slot.id }) { item ->
             SlotCard(
@@ -269,7 +274,13 @@ private fun GradeSlots(
 }
 
 @Composable
-private fun Cabecalho(dados: AvaliacaoComFotos, importando: Boolean, editavel: Boolean, onEscolherVarias: () -> Unit) {
+private fun Cabecalho(
+    dados: AvaliacaoComFotos,
+    importando: Boolean,
+    editavel: Boolean,
+    onEscolherVarias: () -> Unit,
+    onVerAchados: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.fotos_progresso, dados.totalFotos, dados.slots.size),
@@ -279,6 +290,11 @@ private fun Cabecalho(dados: AvaliacaoComFotos, importando: Boolean, editavel: B
             progress = { dados.totalFotos.toFloat() / dados.slots.size },
             modifier = Modifier.fillMaxWidth(),
         )
+        if (dados.totalFotos > 0) {
+            Button(onClick = onVerAchados, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.achados_abrir))
+            }
+        }
         when {
             !editavel -> Aviso(stringResource(R.string.fotos_bloqueada))
             dados.completa -> Aviso(stringResource(R.string.fotos_completas))

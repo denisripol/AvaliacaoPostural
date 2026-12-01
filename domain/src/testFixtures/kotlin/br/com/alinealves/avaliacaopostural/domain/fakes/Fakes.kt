@@ -37,6 +37,12 @@ import br.com.alinealves.avaliacaopostural.domain.repository.FalhaImportacaoFoto
 import br.com.alinealves.avaliacaopostural.domain.repository.FotoImportada
 import br.com.alinealves.avaliacaopostural.domain.repository.ProfissionalRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.RegrasRepository
+import br.com.alinealves.avaliacaopostural.domain.model.Direcao
+import br.com.alinealves.avaliacaopostural.domain.rules.Classificacao
+import br.com.alinealves.avaliacaopostural.domain.rules.ConjuntoRegras
+import br.com.alinealves.avaliacaopostural.domain.rules.Faixa
+import br.com.alinealves.avaliacaopostural.domain.rules.Regra
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -302,6 +308,37 @@ fun protocoloExemplo(): Protocolo {
         },
     )
 }
+
+class FakeRegrasRepository(var regras: ConjuntoRegras = regrasExemplo()) : RegrasRepository {
+    var falha: Exception? = null
+    override suspend fun carregar(): ConjuntoRegras {
+        falha?.let { throw it }
+        return regras
+    }
+}
+
+/** Regras de teste: desnível de ombros normal < 2°, leve < 4°, moderado < 6°, acentuado ≥ 6°. */
+fun regrasExemplo(): ConjuntoRegras = ConjuntoRegras(
+    versao = "teste-1",
+    revisar = true,
+    regras = listOf(
+        Regra(
+            id = "R_OMBROS",
+            medida = CodigoMedida.DESNIVEL_OMBROS,
+            faixas = listOf(
+                Faixa(Classificacao.NORMAL, null, 2.0),
+                Faixa(Classificacao.LEVE, 2.0, 4.0),
+                Faixa(Classificacao.MODERADO, 4.0, 6.0),
+                Faixa(Classificacao.ACENTUADO, 6.0, null),
+            ),
+            texto = "Observa-se desnível de ombros ({valor}, {classificacao}).",
+            textosPorDirecao = mapOf(Direcao.DIREITA to "Observa-se ombro direito mais baixo ({valor}, {classificacao})."),
+            fonte = "teste",
+            revisar = true,
+        ),
+    ),
+    padroes = emptyList(),
+)
 
 fun alunoExemplo(
     id: Long = 0,

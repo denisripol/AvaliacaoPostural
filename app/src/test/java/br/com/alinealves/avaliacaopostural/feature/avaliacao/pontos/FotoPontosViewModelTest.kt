@@ -8,6 +8,7 @@ import br.com.alinealves.avaliacaopostural.domain.fakes.FakeArmazenamentoFotos
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeAvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakePoseDetector
 import br.com.alinealves.avaliacaopostural.domain.fakes.FakeProtocoloRepository
+import br.com.alinealves.avaliacaopostural.domain.fakes.FakeRegrasRepository
 import br.com.alinealves.avaliacaopostural.domain.fakes.RelogioFixo
 import br.com.alinealves.avaliacaopostural.domain.fakes.alunoExemplo
 import br.com.alinealves.avaliacaopostural.domain.fakes.avaliacaoExemplo
@@ -15,10 +16,14 @@ import br.com.alinealves.avaliacaopostural.domain.fakes.protocoloExemplo
 import br.com.alinealves.avaliacaopostural.domain.geometry.OrigemPrumo
 import br.com.alinealves.avaliacaopostural.domain.geometry.Ponto
 import br.com.alinealves.avaliacaopostural.domain.geometry.TamanhoGrade
+import br.com.alinealves.avaliacaopostural.domain.model.CodigoMedida
+import br.com.alinealves.avaliacaopostural.domain.model.Direcao
 import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
 import br.com.alinealves.avaliacaopostural.domain.model.RegraLinhaPrumo
 import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
+import br.com.alinealves.avaliacaopostural.domain.rules.Classificacao
+import br.com.alinealves.avaliacaopostural.domain.rules.RegrasInvalidasException
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnalisarFoto
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.EditarPontos
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.ObservarAnaliseFoto
@@ -49,6 +54,7 @@ class FotoPontosViewModelTest {
         }
     )
     private val relogio = RelogioFixo()
+    private val regras = FakeRegrasRepository()
 
     private suspend fun fotoAnalisada(avaliacaoId: Long = 1) {
         // Para a avaliação aprovada, importa como rascunho e aprova depois.
@@ -67,6 +73,7 @@ class FotoPontosViewModelTest {
         ObservarAnaliseFoto(ObservarFotoComPontos(avaliacoes, protocolos), avaliacoes, alunos),
         SalvarAjustesSimetrografo(avaliacoes),
         EditarPontos(avaliacoes),
+        regras,
     )
 
     private suspend fun ReceiveTurbine<FotoPontosUiState>.atual() = expectMostRecentItem()
@@ -279,6 +286,42 @@ class FotoPontosViewModelTest {
 
     private fun pontoGravado(tipo: TipoPonto) =
         avaliacoes.pontos.value.values.flatten().single { it.tipo == tipo }
+
+    @Test
+    fun `medidas da vista recalculadas e classificadas ao arrastar um ponto`() = runTest {
+        fotoAnalisada()
+        val vm = viewModel()
+        vm.state.test {
+            // Pessoa de exemplo: ombros nivelados em y = 0,25 × 1920 = 480; D em x = 0,42 × 1080.
+            val inicial = atual().medidas.single()
+            assertThat(inicial.medida.codigo).isEqualTo(CodigoMedida.DESNIVEL_OMBROS)
+            assertThat(inicial.medida.valor).isEqualTo(0.0)
+            assertThat(inicial.classificacao).isEqualTo(Classificacao.NORMAL)
+
+            assertThat(vm.iniciarArraste(Ponto(453.6, 480.0), 20.0)).isTrue()
+            // Desce o ombro D o suficiente para 5° (distância entre ombros = 172,8 px).
+            vm.arrastar(Ponto(453.6, 480.0 + tan(Math.toRadians(5.0)) * 172.8))
+            val arrastando = atual().medidas.single()
+            assertThat(arrastando.medida.valor).isEqualTo(5.0)
+            assertThat(arrastando.medida.direcao).isEqualTo(Direcao.DIREITA)
+            assertThat(arrastando.classificacao).isEqualTo(Classificacao.MODERADO)
+            vm.finalizarArraste()
+            // Depois de gravar, o valor continua o mesmo (agora vindo do banco).
+            assertThat(atual().medidas.single().medida.valor).isEqualTo(5.0)
+        }
+        assertThat(pontoGravado(TipoPonto.OMBRO_D_CENTRO_ARTICULAR).origem).isEqualTo(OrigemPonto.AJUSTADO)
+    }
+
+    @Test
+    fun `sem arquivo de regras as medidas aparecem sem classificacao`() = runTest {
+        regras.falha = RegrasInvalidasException(listOf("teste"))
+        fotoAnalisada()
+        viewModel().state.test {
+            val m = atual().medidas.single()
+            assertThat(m.medida.valor).isEqualTo(0.0)
+            assertThat(m.classificacao).isNull()
+        }
+    }
 
     @Test
     fun `arrastar ponto recalcula o simetrografo ao vivo e grava como ajustado`() = runTest {

@@ -27,6 +27,8 @@ import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoFotos
 import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProfissionalRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.RegrasRepository
+import br.com.alinealves.avaliacaopostural.data.regras.RegrasRepositoryImpl
 import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoRecortes
 import br.com.alinealves.avaliacaopostural.domain.repository.RecorteRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.SegmentadorPessoa
@@ -92,6 +94,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindProtocoloRepository(impl: ProtocoloRepositoryImpl): ProtocoloRepository
+
+    @Binds
+    abstract fun bindRegrasRepository(impl: RegrasRepositoryImpl): RegrasRepository
 
     /** Fase 2: trocar por um detector próprio é só mudar este binding. */
     @Binds

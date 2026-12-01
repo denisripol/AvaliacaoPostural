@@ -291,4 +291,85 @@
     <string name="perfil_nome">Nome completo *</string>
     <string name="perfil_registro">Número de registro *</string>
     <string name="perfil_registro_apoio">Ex.: CREF 012345-G/SP, CREFITO 12345-F</string>
+
+    <!-- Medidas e achados (Etapa 6) -->
+    <string name="achados_abrir">Medidas e achados</string>
+    <string name="achados_titulo">Medidas e achados</string>
+    <string name="achados_aviso_provisorio">Faixas de classificação PROVISÓRIAS (regras %1$s), a definir pelo profissional responsável. Os achados são sugestões: a decisão é do profissional.</string>
+    <string name="achados_aviso_definitivo">Regras %1$s. Os achados são sugestões: a decisão é do profissional.</string>
+    <string name="achados_erro_regras">Não foi possível ler o arquivo de regras de classificação.</string>
+    <string name="achados_padroes">Padrões sugeridos</string>
+    <string name="achados_nenhum">Nenhum achado fora da faixa de referência com os pontos atuais.</string>
+    <string name="achados_medidas_por_foto">Medidas por foto</string>
+    <string name="achados_sem_foto">Sem foto neste slot.</string>
+    <string name="achados_foto">Foto %1$d · %2$s</string>
+    <string name="achados_bloqueado">Depende de ponto com confiança baixa: confirme %1$s para liberar.</string>
+    <string name="achados_padrao_bloqueado">Algum achado deste padrão depende de ponto com confiança baixa.</string>
+    <string name="achados_provisorio">Faixa provisória</string>
+    <plurals name="achados_titulo_lista">
+        <item quantity="one">%d achado</item>
+        <item quantity="many">%d achados</item>
+        <item quantity="other">%d achados</item>
+    </plurals>
+    <plurals name="achados_bloqueados">
+        <item quantity="one">%d achado depende de ponto com confiança baixa. Confirme o ponto na foto para liberá-lo.</item>
+        <item quantity="many">%d achados dependem de pontos com confiança baixa. Confirme os pontos nas fotos para liberá-los.</item>
+        <item quantity="other">%d achados dependem de pontos com confiança baixa. Confirme os pontos nas fotos para liberá-los.</item>
+    </plurals>
+
+    <string name="medidas_titulo">Medidas desta foto</string>
+    <string name="medidas_nota">Recalculadas ao mover qualquer ponto ou linha. Sempre sobre a foto original.</string>
+    <string name="medida_com_componente">%1$s · %2$s</string>
+    <string name="medida_valor_cm">%1$s (%2$s)</string>
+    <string name="medida_aproximada">aproximado por IA (centro articular)</string>
+    <string name="medida_origem_ia">pontos da IA</string>
+    <string name="medida_origem_profissional">pontos do profissional</string>
+    <string name="medida_origem_mista">pontos da IA e do profissional</string>
+    <string name="medida_faltando">Falta: %1$s</string>
+    <string name="medida_sem_calibracao">Sem calibração: informe a altura do aluno e ajuste topo/base.</string>
+    <string name="medida_coincidentes">Pontos sobrepostos: ajuste os pontos.</string>
+    <string name="medida_sem_regra">sem regra</string>
+
+    <string name="medida_inclinacao_cabeca">Inclinação da cabeça</string>
+    <string name="medida_desnivel_ombros">Desnível de ombros</string>
+    <string name="medida_desnivel_pelvico">Desnível pélvico</string>
+    <string name="medida_alinhamento_joelhos">Alinhamento dos joelhos</string>
+    <string name="medida_desvio_lateral">Desvio lateral do corpo</string>
+    <string name="medida_desnivel_escapulas">Desnível das escápulas</string>
+    <string name="medida_retrope">Retropé</string>
+    <string name="medida_alinhamento_prumo">Alinhamento com o prumo</string>
+    <string name="medida_anteriorizacao_cabeca">Ângulo craniovertebral</string>
+    <string name="medida_joelho_lateral">Joelho (plano sagital)</string>
+    <string name="medida_pelve_lateral">Inclinação pélvica (EIAS–EIPS)</string>
+    <string name="medida_gibosidade">Gibosidade (Adams)</string>
+
+    <string name="componente_direito">lado direito</string>
+    <string name="componente_esquerdo">lado esquerdo</string>
+    <string name="componente_ombros">ombros</string>
+    <string name="componente_pelve">pelve</string>
+    <string name="componente_orelha">orelha</string>
+    <string name="componente_ombro">ombro</string>
+    <string name="componente_quadril">quadril</string>
+    <string name="componente_joelho">joelho</string>
+    <string name="componente_tornozelo">tornozelo</string>
+
+    <string name="direcao_mais_baixo_d">direito mais baixo</string>
+    <string name="direcao_mais_baixo_e">esquerdo mais baixo</string>
+    <string name="direcao_mais_alto_d">mais alto à direita</string>
+    <string name="direcao_mais_alto_e">mais alto à esquerda</string>
+    <string name="direcao_para_direita">para a direita</string>
+    <string name="direcao_para_esquerda">para a esquerda</string>
+    <string name="direcao_anterior">à frente do prumo</string>
+    <string name="direcao_posterior">atrás do prumo</string>
+    <string name="direcao_valgo">valgo</string>
+    <string name="direcao_varo">varo</string>
+    <string name="direcao_flexo">flexo</string>
+    <string name="direcao_hiperextensao">hiperextensão</string>
+    <string name="direcao_anteversao">anteversão</string>
+    <string name="direcao_retroversao">retroversão</string>
+
+    <string name="classificacao_normal">Normal</string>
+    <string name="classificacao_leve">Leve</string>
+    <string name="classificacao_moderado">Moderado</string>
+    <string name="classificacao_acentuado">Acentuado</string>
 </resources>

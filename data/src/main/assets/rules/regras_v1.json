@@ -1,0 +1,336 @@
+{
+  "versao": "1.0.0",
+  "revisar": true,
+  "observacao": "ARQUIVO PROVISÓRIO. Todas as faixas são placeholders técnicos para o app funcionar e DEVEM ser definidas pelo profissional responsável, com a fonte de referência. Faixas: intervalo [min, max), null = sem limite. Valores das medidas são magnitudes (graus ou cm), exceto ANTERIORIZACAO_CABECA (ângulo craniovertebral: quanto menor, mais anteriorizada). Textos: usar 'observa-se', 'sugere', 'compatível com'; nunca 'diagnóstico'. Placeholders: {valor}, {valor_cm}, {componente}, {classificacao}.",
+  "nomes_componentes": {
+    "UNICO": "",
+    "DIREITO": "do lado direito",
+    "ESQUERDO": "do lado esquerdo",
+    "OMBROS": "da cintura escapular",
+    "PELVE": "da pelve",
+    "ORELHA": "da orelha",
+    "OMBRO": "do ombro",
+    "QUADRIL": "do quadril",
+    "JOELHO": "do joelho",
+    "TORNOZELO": "do tornozelo"
+  },
+  "regras": [
+    {
+      "id": "R_INCLINACAO_CABECA",
+      "medida": "INCLINACAO_CABECA",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 7.0 },
+        { "classificacao": "ACENTUADO", "min": 7.0, "max": null }
+      ],
+      "texto": "Observa-se inclinação lateral da cabeça ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se inclinação lateral da cabeça para a direita ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se inclinação lateral da cabeça para a esquerda ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_DESNIVEL_OMBROS",
+      "medida": "DESNIVEL_OMBROS",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 1.5 },
+        { "classificacao": "LEVE", "min": 1.5, "max": 3.0 },
+        { "classificacao": "MODERADO", "min": 3.0, "max": 5.0 },
+        { "classificacao": "ACENTUADO", "min": 5.0, "max": null }
+      ],
+      "texto": "Observa-se desnível de ombros ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se ombro direito mais baixo que o esquerdo ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se ombro esquerdo mais baixo que o direito ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_DESNIVEL_PELVICO",
+      "medida": "DESNIVEL_PELVICO",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 1.5 },
+        { "classificacao": "LEVE", "min": 1.5, "max": 3.0 },
+        { "classificacao": "MODERADO", "min": 3.0, "max": 5.0 },
+        { "classificacao": "ACENTUADO", "min": 5.0, "max": null }
+      ],
+      "texto": "Observa-se desnível pélvico ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se hemipelve direita mais baixa que a esquerda ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se hemipelve esquerda mais baixa que a direita ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_ALINHAMENTO_JOELHOS",
+      "medida": "ALINHAMENTO_JOELHOS",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 5.0 },
+        { "classificacao": "LEVE", "min": 5.0, "max": 10.0 },
+        { "classificacao": "MODERADO", "min": 10.0, "max": 15.0 },
+        { "classificacao": "ACENTUADO", "min": 15.0, "max": null }
+      ],
+      "texto": "Observa-se desalinhamento do joelho {componente} no plano frontal ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "VALGO": "Observa-se joelho {componente} em valgo ({valor}, {classificacao}).",
+        "VARO": "Observa-se joelho {componente} em varo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_DESVIO_LATERAL_CORPO",
+      "medida": "DESVIO_LATERAL_CORPO",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 1.0 },
+        { "classificacao": "LEVE", "min": 1.0, "max": 2.0 },
+        { "classificacao": "MODERADO", "min": 2.0, "max": 4.0 },
+        { "classificacao": "ACENTUADO", "min": 4.0, "max": null }
+      ],
+      "texto": "Observa-se deslocamento lateral {componente} em relação à linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se deslocamento {componente} para a direita em relação à linha de prumo ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se deslocamento {componente} para a esquerda em relação à linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_DESNIVEL_ESCAPULAS",
+      "medida": "DESNIVEL_ESCAPULAS",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 1.5 },
+        { "classificacao": "LEVE", "min": 1.5, "max": 3.0 },
+        { "classificacao": "MODERADO", "min": 3.0, "max": 5.0 },
+        { "classificacao": "ACENTUADO", "min": 5.0, "max": null }
+      ],
+      "texto": "Observa-se desnível entre os ângulos inferiores das escápulas ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se ângulo inferior da escápula direita mais baixo que o da esquerda ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se ângulo inferior da escápula esquerda mais baixo que o da direita ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_RETROPE_VALGO",
+      "medida": "RETROPE",
+      "direcoes": ["VALGO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 5.0 },
+        { "classificacao": "LEVE", "min": 5.0, "max": 10.0 },
+        { "classificacao": "MODERADO", "min": 10.0, "max": 15.0 },
+        { "classificacao": "ACENTUADO", "min": 15.0, "max": null }
+      ],
+      "texto": "Observa-se retropé {componente} em valgo ({valor}, {classificacao})."
+    },
+    {
+      "id": "R_RETROPE_VARO",
+      "medida": "RETROPE",
+      "direcoes": ["VARO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 3.0 },
+        { "classificacao": "LEVE", "min": 3.0, "max": 6.0 },
+        { "classificacao": "MODERADO", "min": 6.0, "max": 10.0 },
+        { "classificacao": "ACENTUADO", "min": 10.0, "max": null }
+      ],
+      "texto": "Observa-se retropé {componente} em varo ({valor}, {classificacao})."
+    },
+    {
+      "id": "R_PRUMO_ORELHA",
+      "medida": "ALINHAMENTO_PRUMO",
+      "componentes": ["ORELHA"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 6.0 },
+        { "classificacao": "ACENTUADO", "min": 6.0, "max": null }
+      ],
+      "texto": "Observa-se o ponto {componente} afastado da linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "ANTERIOR": "Observa-se o ponto {componente} à frente da linha de prumo ({valor}, {classificacao}).",
+        "POSTERIOR": "Observa-se o ponto {componente} atrás da linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_PRUMO_OMBRO",
+      "medida": "ALINHAMENTO_PRUMO",
+      "componentes": ["OMBRO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 6.0 },
+        { "classificacao": "ACENTUADO", "min": 6.0, "max": null }
+      ],
+      "texto": "Observa-se o ponto {componente} afastado da linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "ANTERIOR": "Observa-se o ponto {componente} à frente da linha de prumo ({valor}, {classificacao}).",
+        "POSTERIOR": "Observa-se o ponto {componente} atrás da linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_PRUMO_QUADRIL",
+      "medida": "ALINHAMENTO_PRUMO",
+      "componentes": ["QUADRIL"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 6.0 },
+        { "classificacao": "ACENTUADO", "min": 6.0, "max": null }
+      ],
+      "texto": "Observa-se o ponto {componente} afastado da linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "ANTERIOR": "Observa-se o ponto {componente} à frente da linha de prumo ({valor}, {classificacao}).",
+        "POSTERIOR": "Observa-se o ponto {componente} atrás da linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_PRUMO_JOELHO",
+      "medida": "ALINHAMENTO_PRUMO",
+      "componentes": ["JOELHO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 6.0 },
+        { "classificacao": "ACENTUADO", "min": 6.0, "max": null }
+      ],
+      "texto": "Observa-se o ponto {componente} afastado da linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "ANTERIOR": "Observa-se o ponto {componente} à frente da linha de prumo ({valor}, {classificacao}).",
+        "POSTERIOR": "Observa-se o ponto {componente} atrás da linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_PRUMO_TORNOZELO",
+      "medida": "ALINHAMENTO_PRUMO",
+      "componentes": ["TORNOZELO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 4.0 },
+        { "classificacao": "MODERADO", "min": 4.0, "max": 6.0 },
+        { "classificacao": "ACENTUADO", "min": 6.0, "max": null }
+      ],
+      "texto": "Observa-se o ponto {componente} afastado da linha de prumo ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "ANTERIOR": "Observa-se o ponto {componente} à frente da linha de prumo ({valor}, {classificacao}).",
+        "POSTERIOR": "Observa-se o ponto {componente} atrás da linha de prumo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_ANTERIORIZACAO_CABECA",
+      "medida": "ANTERIORIZACAO_CABECA",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "ACENTUADO", "min": null, "max": 40.0 },
+        { "classificacao": "MODERADO", "min": 40.0, "max": 45.0 },
+        { "classificacao": "LEVE", "min": 45.0, "max": 50.0 },
+        { "classificacao": "NORMAL", "min": 50.0, "max": null }
+      ],
+      "texto": "Ângulo craniovertebral de {valor} sugere anteriorização da cabeça ({classificacao})."
+    },
+    {
+      "id": "R_JOELHO_LATERAL",
+      "medida": "ANGULO_JOELHO_LATERAL",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 5.0 },
+        { "classificacao": "LEVE", "min": 5.0, "max": 10.0 },
+        { "classificacao": "MODERADO", "min": 10.0, "max": 15.0 },
+        { "classificacao": "ACENTUADO", "min": 15.0, "max": null }
+      ],
+      "texto": "Observa-se desalinhamento do joelho no plano sagital ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "HIPEREXTENSAO": "Observa-se joelho em hiperextensão ({valor}, {classificacao}).",
+        "FLEXO": "Observa-se joelho em flexo ({valor}, {classificacao})."
+      }
+    },
+    {
+      "id": "R_PELVE_ANTEVERSAO",
+      "medida": "INCLINACAO_PELVE_LATERAL",
+      "direcoes": ["ANTEVERSAO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 12.0 },
+        { "classificacao": "LEVE", "min": 12.0, "max": 16.0 },
+        { "classificacao": "MODERADO", "min": 16.0, "max": 20.0 },
+        { "classificacao": "ACENTUADO", "min": 20.0, "max": null }
+      ],
+      "texto": "Inclinação EIAS–EIPS de {valor} sugere anteversão pélvica ({classificacao})."
+    },
+    {
+      "id": "R_PELVE_RETROVERSAO",
+      "medida": "INCLINACAO_PELVE_LATERAL",
+      "direcoes": ["RETROVERSAO"],
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 2.0 },
+        { "classificacao": "LEVE", "min": 2.0, "max": 5.0 },
+        { "classificacao": "MODERADO", "min": 5.0, "max": 8.0 },
+        { "classificacao": "ACENTUADO", "min": 8.0, "max": null }
+      ],
+      "texto": "Inclinação EIAS–EIPS de {valor}, com EIAS mais alta que a EIPS, sugere retroversão pélvica ({classificacao})."
+    },
+    {
+      "id": "R_GIBOSIDADE",
+      "medida": "GIBOSIDADE",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "faixas": [
+        { "classificacao": "NORMAL", "min": null, "max": 5.0 },
+        { "classificacao": "LEVE", "min": 5.0, "max": 7.0 },
+        { "classificacao": "MODERADO", "min": 7.0, "max": 10.0 },
+        { "classificacao": "ACENTUADO", "min": 10.0, "max": null }
+      ],
+      "texto": "Observa-se assimetria do tronco no teste de Adams ({valor}, {classificacao}).",
+      "textos_por_direcao": {
+        "DIREITA": "Observa-se gibosidade à direita no teste de Adams ({valor}, {classificacao}).",
+        "ESQUERDA": "Observa-se gibosidade à esquerda no teste de Adams ({valor}, {classificacao})."
+      }
+    }
+  ],
+  "padroes": [
+    {
+      "id": "P_CRUZADA_SUPERIOR",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "condicoes": [
+        { "regra": "R_ANTERIORIZACAO_CABECA", "minima": "LEVE" },
+        { "regra": "R_PRUMO_OMBRO", "minima": "LEVE", "direcoes": ["ANTERIOR"] }
+      ],
+      "texto": "Cabeça anteriorizada e ombro à frente da linha de prumo: achados compatíveis com padrão de síndrome cruzada superior. Cifose torácica e protração escapular não são medidas pelo app e devem ser avaliadas pelo profissional."
+    },
+    {
+      "id": "P_CRUZADA_INFERIOR",
+      "revisar": true,
+      "fonte": "PROVISÓRIO - definir pelo profissional responsável",
+      "condicoes": [
+        { "regra": "R_PELVE_ANTEVERSAO", "minima": "LEVE" },
+        { "regra": "R_JOELHO_LATERAL", "minima": "LEVE", "direcoes": ["HIPEREXTENSAO"] }
+      ],
+      "texto": "Anteversão pélvica e joelho em hiperextensão: achados compatíveis com padrão de síndrome cruzada inferior. A lordose lombar não é medida pelo app e deve ser avaliada pelo profissional."
+    }
+  ]
+}

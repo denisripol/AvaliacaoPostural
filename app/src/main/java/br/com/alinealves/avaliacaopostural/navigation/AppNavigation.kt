@@ -11,6 +11,7 @@ import androidx.navigation3.ui.NavDisplay
 import br.com.alinealves.avaliacaopostural.feature.aluno.cadastro.AlunoFormRoute
 import br.com.alinealves.avaliacaopostural.feature.aluno.detalhe.AlunoDetalheRoute
 import br.com.alinealves.avaliacaopostural.feature.aluno.lista.AlunoListRoute
+import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.AchadosRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.ConsentimentoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
@@ -71,6 +72,14 @@ fun AppNavigation() {
                     avaliacaoId = rota.avaliacaoId,
                     onVoltar = voltar,
                     onVerPontos = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
+                    onVerAchados = { backStack.add(AchadosAvaliacao(rota.avaliacaoId)) },
+                )
+            }
+            entry<AchadosAvaliacao> { rota ->
+                AchadosRoute(
+                    avaliacaoId = rota.avaliacaoId,
+                    onVoltar = voltar,
+                    onAbrirFoto = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
                 )
             }
             entry<PontosFoto> { rota ->

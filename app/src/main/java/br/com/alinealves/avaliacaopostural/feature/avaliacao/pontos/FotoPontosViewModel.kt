@@ -11,6 +11,12 @@ import br.com.alinealves.avaliacaopostural.domain.geometry.Simetrografo
 import br.com.alinealves.avaliacaopostural.domain.geometry.TamanhoGrade
 import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
+import br.com.alinealves.avaliacaopostural.domain.repository.RegrasRepository
+import br.com.alinealves.avaliacaopostural.domain.rules.ConjuntoRegras
+import br.com.alinealves.avaliacaopostural.domain.rules.MedidaClassificada
+import br.com.alinealves.avaliacaopostural.domain.rules.MotorRegras
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flow
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.AnaliseFoto
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.EditarPontos
 import br.com.alinealves.avaliacaopostural.domain.usecase.analise.ObservarAnaliseFoto
@@ -69,6 +75,8 @@ data class FotoPontosUiState(
     /** Na marcação manual: onde o ponto costuma ficar (normalizado). Só uma sugestão visual. */
     val guia: Ponto? = null,
     val aviso: AvisoSimetrografo? = null,
+    /** Medidas da vista, recalculadas a cada movimento de ponto/linha, já classificadas pelas regras. */
+    val medidas: List<MedidaClassificada> = emptyList(),
 ) {
     val naoEncontrada: Boolean get() = !carregando && analise == null
     val editavel: Boolean get() = analise?.editavel == true
@@ -103,6 +111,7 @@ class FotoPontosViewModel @AssistedInject constructor(
     observarAnalise: ObservarAnaliseFoto,
     private val salvarAjustes: SalvarAjustesSimetrografo,
     private val editarPontos: EditarPontos,
+    regras: RegrasRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -112,7 +121,10 @@ class FotoPontosViewModel @AssistedInject constructor(
 
     private val interacao = MutableStateFlow(Interacao())
 
-    val state: StateFlow<FotoPontosUiState> = combine(observarAnalise(avaliacaoId, slot), interacao) { gravada, i ->
+    /** Regras de classificação; null se o arquivo não puder ser lido (medidas aparecem sem classificação). */
+    private val conjuntoRegras = flow<ConjuntoRegras?> { emit(regras.carregar()) }.catch { emit(null) }
+
+    val state: StateFlow<FotoPontosUiState> = combine(observarAnalise(avaliacaoId, slot), interacao, conjuntoRegras) { gravada, i, conjunto ->
         val analise = gravada?.let { aplicarEdicao(it, i) }
         val ajustes = i.ajustes ?: analise?.fotoComPontos?.foto?.ajustes ?: AjustesSimetrografo()
         val guia = (i.ferramenta as? Ferramenta.MarcarPonto)?.let { f ->
@@ -120,10 +132,12 @@ class FotoPontosViewModel @AssistedInject constructor(
                 GuiaMarcacao.estimar(f.tipo, d.slot.vista, d.pontos, d.foto.larguraPx, d.foto.alturaPx)
             }
         }
+        val simetrografo = analise?.simetrografo(ajustes, i.tamanhoGrade)
         FotoPontosUiState(
             carregando = false,
             analise = analise,
-            simetrografo = analise?.simetrografo(ajustes, i.tamanhoGrade),
+            medidas = if (analise != null && simetrografo != null) classificar(analise, simetrografo, conjunto) else emptyList(),
+            simetrografo = simetrografo,
             camadas = i.camadas,
             tamanhoGrade = i.tamanhoGrade,
             ferramenta = i.ferramenta,
@@ -133,6 +147,14 @@ class FotoPontosViewModel @AssistedInject constructor(
             aviso = i.aviso,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FotoPontosUiState())
+
+    private fun classificar(analise: AnaliseFoto, sim: Simetrografo, conjunto: ConjuntoRegras?): List<MedidaClassificada> {
+        val slotProtocolo = analise.fotoComPontos.slot
+        return analise.medidas(sim).map { m ->
+            if (conjunto == null) MedidaClassificada(slotProtocolo.id, slotProtocolo.vista, m, null, null)
+            else MotorRegras.classificar(conjunto, slotProtocolo.id, slotProtocolo.vista, m)
+        }
+    }
 
     /** Aplica o ponto em edição; descarta a edição quando o banco já tem a mesma posição. */
     private fun aplicarEdicao(a: AnaliseFoto, i: Interacao): AnaliseFoto {
