@@ -1,0 +1,626 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 5,
+    "identityHash": "c471ea9e95e651ac5afe5be32db3b88c",
+    "entities": [
+      {
+        "tableName": "aluno",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nome` TEXT NOT NULL, `data_nascimento` INTEGER NOT NULL, `sexo` TEXT NOT NULL, `altura_cm` REAL NOT NULL, `peso_kg` REAL NOT NULL, `lateralidade` TEXT NOT NULL, `observacoes` TEXT NOT NULL, `criado_em` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataNascimento",
+            "columnName": "data_nascimento",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sexo",
+            "columnName": "sexo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alturaCm",
+            "columnName": "altura_cm",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pesoKg",
+            "columnName": "peso_kg",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lateralidade",
+            "columnName": "lateralidade",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "observacoes",
+            "columnName": "observacoes",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadoEm",
+            "columnName": "criado_em",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "profissional",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `nome` TEXT NOT NULL, `numero_registro` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroRegistro",
+            "columnName": "numero_registro",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "avaliacao",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `aluno_id` INTEGER NOT NULL, `data` INTEGER NOT NULL, `status` TEXT NOT NULL, `protocolo_versao` TEXT NOT NULL, `regras_versao` TEXT, `consentimento_em` INTEGER NOT NULL, `consentimento_versao` TEXT NOT NULL, `profissional_nome` TEXT, `profissional_registro` TEXT, `conclusao_final` TEXT, FOREIGN KEY(`aluno_id`) REFERENCES `aluno`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alunoId",
+            "columnName": "aluno_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "protocoloVersao",
+            "columnName": "protocolo_versao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "regrasVersao",
+            "columnName": "regras_versao",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "consentimentoEm",
+            "columnName": "consentimento_em",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "consentimentoVersao",
+            "columnName": "consentimento_versao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "profissionalNome",
+            "columnName": "profissional_nome",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "profissionalRegistro",
+            "columnName": "profissional_registro",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "conclusaoFinal",
+            "columnName": "conclusao_final",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_avaliacao_aluno_id",
+            "unique": false,
+            "columnNames": [
+              "aluno_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_avaliacao_aluno_id` ON `${TABLE_NAME}` (`aluno_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "aluno",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "aluno_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "foto_avaliacao",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `avaliacao_id` INTEGER NOT NULL, `slot` INTEGER NOT NULL, `caminho_arquivo` TEXT NOT NULL, `largura_px` INTEGER NOT NULL, `altura_px` INTEGER NOT NULL, `rotacao_correcao` REAL NOT NULL, `qualidade_ok` INTEGER, `motivos_reprovacao` TEXT NOT NULL, `importada_em` INTEGER NOT NULL, `analisada_em` INTEGER, `modelo_pose` TEXT, `linha_prumo_x` REAL, `topo_cabeca_y` REAL, `base_y` REAL, FOREIGN KEY(`avaliacao_id`) REFERENCES `avaliacao`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avaliacaoId",
+            "columnName": "avaliacao_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "slot",
+            "columnName": "slot",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "caminhoArquivo",
+            "columnName": "caminho_arquivo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "larguraPx",
+            "columnName": "largura_px",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alturaPx",
+            "columnName": "altura_px",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rotacaoCorrecao",
+            "columnName": "rotacao_correcao",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "qualidadeOk",
+            "columnName": "qualidade_ok",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "motivosReprovacao",
+            "columnName": "motivos_reprovacao",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "importadaEm",
+            "columnName": "importada_em",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "analisadaEm",
+            "columnName": "analisada_em",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "modeloPose",
+            "columnName": "modelo_pose",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "linhaPrumoX",
+            "columnName": "linha_prumo_x",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "topoCabecaY",
+            "columnName": "topo_cabeca_y",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "baseY",
+            "columnName": "base_y",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_foto_avaliacao_avaliacao_id_slot",
+            "unique": true,
+            "columnNames": [
+              "avaliacao_id",
+              "slot"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_foto_avaliacao_avaliacao_id_slot` ON `${TABLE_NAME}` (`avaliacao_id`, `slot`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "avaliacao",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "avaliacao_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "ponto_anatomico",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `foto_id` INTEGER NOT NULL, `tipo` TEXT NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, `confianca` REAL, `origem` TEXT NOT NULL, `ordem` INTEGER NOT NULL, FOREIGN KEY(`foto_id`) REFERENCES `foto_avaliacao`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoId",
+            "columnName": "foto_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "x",
+            "columnName": "x",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "y",
+            "columnName": "y",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confianca",
+            "columnName": "confianca",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "origem",
+            "columnName": "origem",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordem",
+            "columnName": "ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_ponto_anatomico_foto_id",
+            "unique": false,
+            "columnNames": [
+              "foto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_ponto_anatomico_foto_id` ON `${TABLE_NAME}` (`foto_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "foto_avaliacao",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "foto_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "camada_recorte",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `foto_id` INTEGER NOT NULL, `segmento` TEXT NOT NULL, `numero` INTEGER NOT NULL, `caminho_mascara` TEXT NOT NULL, `mascara_x0` INTEGER NOT NULL, `mascara_y0` INTEGER NOT NULL, `mascara_largura` INTEGER NOT NULL, `mascara_altura` INTEGER NOT NULL, `dx` REAL NOT NULL, `dy` REAL NOT NULL, `rotacao_graus` REAL NOT NULL, `escala` REAL NOT NULL, `espelhado` INTEGER NOT NULL, `opacidade` REAL NOT NULL, `visivel` INTEGER NOT NULL, `ordem` INTEGER NOT NULL, `criada_em` INTEGER NOT NULL, FOREIGN KEY(`foto_id`) REFERENCES `foto_avaliacao`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoId",
+            "columnName": "foto_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "segmento",
+            "columnName": "segmento",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numero",
+            "columnName": "numero",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "caminhoMascara",
+            "columnName": "caminho_mascara",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mascaraX0",
+            "columnName": "mascara_x0",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mascaraY0",
+            "columnName": "mascara_y0",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mascaraLargura",
+            "columnName": "mascara_largura",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "mascaraAltura",
+            "columnName": "mascara_altura",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dx",
+            "columnName": "dx",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dy",
+            "columnName": "dy",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rotacaoGraus",
+            "columnName": "rotacao_graus",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "escala",
+            "columnName": "escala",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "espelhado",
+            "columnName": "espelhado",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "opacidade",
+            "columnName": "opacidade",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "visivel",
+            "columnName": "visivel",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordem",
+            "columnName": "ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadaEm",
+            "columnName": "criada_em",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_camada_recorte_foto_id",
+            "unique": false,
+            "columnNames": [
+              "foto_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_camada_recorte_foto_id` ON `${TABLE_NAME}` (`foto_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "foto_avaliacao",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "foto_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "captura_analise",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `avaliacao_id` INTEGER NOT NULL, `foto_id` INTEGER, `caminho` TEXT NOT NULL, `legenda` TEXT NOT NULL, `criada_em` INTEGER NOT NULL, FOREIGN KEY(`avaliacao_id`) REFERENCES `avaliacao`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "avaliacaoId",
+            "columnName": "avaliacao_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fotoId",
+            "columnName": "foto_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "caminho",
+            "columnName": "caminho",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "legenda",
+            "columnName": "legenda",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "criadaEm",
+            "columnName": "criada_em",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_captura_analise_avaliacao_id",
+            "unique": false,
+            "columnNames": [
+              "avaliacao_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_captura_analise_avaliacao_id` ON `${TABLE_NAME}` (`avaliacao_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "avaliacao",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "avaliacao_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c471ea9e95e651ac5afe5be32db3b88c')"
+    ]
+  }
+}

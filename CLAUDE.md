@@ -139,6 +139,21 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   VM aplica `pontoEmEdicao` sobre os dados → simetrógrafo e itens recalculam ao vivo durante o arraste.
   Encostar sem mover não grava nada (flag `movido`).
 
+## Recorte de segmentos (Etapa 5.1)
+- `SegmentadorPessoa` (domain) → `MediaPipeSegmentador`: selfie_segmenter float16 v1 (`ModeloSegmentacao`, SHA-256 testado).
+  Recorta a caixa da pessoa (pelos pontos) e segmenta em faixas quase quadradas com sobreposição (modelo é 256×256);
+  polaridade do canal conferida nos pontos do tronco. Máscara da pessoa fica em cache por foto (`pessoa.msk.enc`).
+- `Mascara` (domain): ALPHA_8 na resolução da imagem, RECORTADA à caixa envolvente (x0,y0). `doPoligono` (laço),
+  `Pincel.aplicar` (ajuste), `Contorno.extrair` (marching squares encadeado → tracejado contínuo),
+  `DivisaoSegmentos.dividir` (9 segmentos: polígonos tronco/pelve + "ossos" de cabeça/braços/pernas/pés; pixel vai
+  para a região mais próxima; constantes REVISAR), `TransformacaoPeca` (escala/espelho → rotação → translação em torno do pivô).
+- Arquivos: máscaras em `<foto>.jpg.enc.mascaras/*.msk.enc` (apagar/trocar a foto apaga junto), formato `MascaraCodec`
+  (MSK1 + deflate) cifrado; capturas em `fotos/<av>/capturas/`. Room v5: `camada_recorte` (FK foto), `captura_analise` (FK avaliação).
+- Tela `RecorteScreen`: peças em `graphicsLayer` (transformOrigin = pivô); pontos da peça desenhados dentro da camada
+  (movem junto); contorno fantasma tracejado; rascunho do pincel em camada Offscreen (remover = BlendMode.Clear).
+  Pincel é aplicado à máscara só ao confirmar. Captura via `rememberGraphicsLayer().toImageBitmap()` → JPEG cifrado.
+  Medidas NUNCA usam as peças movidas.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
@@ -147,5 +162,6 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   calibrar limiares de brilho/nitidez com fotos reais; medir tempo de 8 fotos num aparelho intermediário.
 - Etapa 4 concluída (2026-12-01): simetrógrafo digital completo (grade, prumo arrastável, níveis, calibração, inclinação).
 - Etapa 5 concluída (2026-12-01): pontos arrastáveis, marcação manual guiada, confirmar/remover, zoom/pan, recálculo ao vivo.
-- Ainda não validado em aparelho real (Etapas 2–5): o usuário não reportou testes no dispositivo.
-- Próxima: Etapa 5.1 (recorte de segmentos com ImageSegmenter, laço, camadas, espelhar; seção 5A).
+- Etapa 5.1 concluída (2026-12-01): recorte automático (9 segmentos) e por laço, pincel, camadas, espelho, transparência, captura.
+- Ainda não validado em aparelho real (Etapas 2–5.1): o usuário não reportou testes no dispositivo.
+- Próxima: Etapa 6 (módulo de geometria das medidas com testes, motor de regras com JSON, lista de achados).

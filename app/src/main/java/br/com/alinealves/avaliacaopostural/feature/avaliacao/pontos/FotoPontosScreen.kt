@@ -95,18 +95,19 @@ fun FotoPontosRoute(
     avaliacaoId: Long,
     slot: Int,
     onVoltar: () -> Unit,
+    onRecortar: () -> Unit,
     viewModel: FotoPontosViewModel = hiltViewModel<FotoPontosViewModel, FotoPontosViewModel.Factory>(
         key = "pontos-$avaliacaoId-$slot",
         creationCallback = { it.create(avaliacaoId, slot) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    FotoPontosScreen(state, viewModel, onVoltar)
+    FotoPontosScreen(state, viewModel, onVoltar, onRecortar)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FotoPontosScreen(state: FotoPontosUiState, vm: FotoPontosViewModel, onVoltar: () -> Unit) {
+private fun FotoPontosScreen(state: FotoPontosUiState, vm: FotoPontosViewModel, onVoltar: () -> Unit, onRecortar: () -> Unit) {
     val analise = state.analise
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -151,7 +152,7 @@ private fun FotoPontosScreen(state: FotoPontosUiState, vm: FotoPontosViewModel, 
                 else -> Column(Modifier.fillMaxSize()) {
                     AreaFoto(analise, sim, state, vm, Modifier.weight(0.58f))
                     HorizontalDivider()
-                    Painel(analise, sim, state, vm, Modifier.weight(0.42f))
+                    Painel(analise, sim, state, vm, onRecortar, Modifier.weight(0.42f))
                 }
             }
         }
@@ -313,6 +314,7 @@ private fun Painel(
     sim: Simetrografo,
     state: FotoPontosUiState,
     vm: FotoPontosViewModel,
+    onRecortar: () -> Unit,
     modifier: Modifier,
 ) {
     val dados = analise.fotoComPontos
@@ -402,6 +404,16 @@ private fun Painel(
                         }
                     }
                 }
+            }
+        }
+        if (state.ferramenta == Ferramenta.Nenhuma) {
+            item {
+                Button(
+                    onClick = onRecortar,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) { Text(stringResource(R.string.recorte_abrir)) }
             }
         }
 

@@ -7,12 +7,16 @@ import br.com.alinealves.avaliacaopostural.data.local.db.AppDatabase
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AlunoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
+import br.com.alinealves.avaliacaopostural.data.local.db.dao.RecorteDao
 import br.com.alinealves.avaliacaopostural.data.local.security.ChaveBancoProvider
 import br.com.alinealves.avaliacaopostural.data.local.security.CriptografiaArquivos
 import br.com.alinealves.avaliacaopostural.data.local.security.TinkProvider
 import br.com.alinealves.avaliacaopostural.data.pose.AnalisadorImagemImpl
 import br.com.alinealves.avaliacaopostural.data.pose.MediaPipePoseDetector
 import br.com.alinealves.avaliacaopostural.data.protocolo.ProtocoloRepositoryImpl
+import br.com.alinealves.avaliacaopostural.data.recorte.ArmazenamentoRecortesImpl
+import br.com.alinealves.avaliacaopostural.data.recorte.MediaPipeSegmentador
+import br.com.alinealves.avaliacaopostural.data.repository.RecorteRepositoryImpl
 import br.com.alinealves.avaliacaopostural.domain.pose.AnalisadorImagem
 import br.com.alinealves.avaliacaopostural.domain.pose.PoseDetector
 import br.com.alinealves.avaliacaopostural.data.repository.AlunoRepositoryImpl
@@ -23,6 +27,9 @@ import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoFotos
 import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProfissionalRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoRecortes
+import br.com.alinealves.avaliacaopostural.domain.repository.RecorteRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.SegmentadorPessoa
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -54,6 +61,9 @@ object DatabaseModule {
 
     @Provides
     fun provideAvaliacaoDao(db: AppDatabase): AvaliacaoDao = db.avaliacaoDao()
+
+    @Provides
+    fun provideRecorteDao(db: AppDatabase): RecorteDao = db.recorteDao()
 
     @Provides
     @Singleton
@@ -89,4 +99,14 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindAnalisadorImagem(impl: AnalisadorImagemImpl): AnalisadorImagem
+
+    @Binds
+    @Singleton
+    abstract fun bindRecorteRepository(impl: RecorteRepositoryImpl): RecorteRepository
+
+    @Binds
+    abstract fun bindArmazenamentoRecortes(impl: ArmazenamentoRecortesImpl): ArmazenamentoRecortes
+
+    @Binds
+    abstract fun bindSegmentadorPessoa(impl: MediaPipeSegmentador): SegmentadorPessoa
 }

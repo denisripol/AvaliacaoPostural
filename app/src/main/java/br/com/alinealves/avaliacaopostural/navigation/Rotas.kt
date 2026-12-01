@@ -29,3 +29,7 @@ data class FotosAvaliacao(val avaliacaoId: Long) : Rota
 /** Foto com os pontos detectados pela IA desenhados por cima. */
 @Serializable
 data class PontosFoto(val avaliacaoId: Long, val slot: Int) : Rota
+
+/** Recorte de segmentos corporais de uma foto (seção 5A). */
+@Serializable
+data class RecorteFoto(val avaliacaoId: Long, val slot: Int) : Rota

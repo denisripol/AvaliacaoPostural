@@ -57,7 +57,11 @@ class ArmazenamentoFotosImpl @Inject constructor(
         }
 
     override suspend fun excluir(caminho: String) {
-        withContext(Dispatchers.IO) { arquivo(caminho).delete() }
+        withContext(Dispatchers.IO) {
+            arquivo(caminho).delete()
+            // Máscaras de recorte da foto ficam ao lado dela (ver ArmazenamentoRecortesImpl).
+            arquivo(caminho + SUFIXO_MASCARAS).deleteRecursively()
+        }
     }
 
     override suspend fun excluirDaAvaliacao(avaliacaoId: Long) {
@@ -66,6 +70,16 @@ class ArmazenamentoFotosImpl @Inject constructor(
 
     /** Lê o JPEG em claro, só em memória. */
     fun lerDescriptografado(caminho: String): ByteArray = cripto.ler(arquivo(caminho), caminho)
+
+    /** Grava bytes cifrados num caminho relativo dentro da pasta de fotos (máscaras, capturas). */
+    fun gravarCifrado(caminho: String, dados: ByteArray) = cripto.gravar(arquivo(caminho), dados, caminho)
+
+    /** @return null se o arquivo não existir. */
+    fun lerCifrado(caminho: String): ByteArray? = arquivo(caminho).takeIf { it.exists() }?.let { cripto.ler(it, caminho) }
+
+    fun excluirArquivo(caminho: String) {
+        arquivo(caminho).delete()
+    }
 
     /** Resolve o caminho relativo garantindo que ele não escape da pasta de fotos. */
     private fun arquivo(caminho: String): File {
@@ -96,6 +110,7 @@ class ArmazenamentoFotosImpl @Inject constructor(
 
     companion object {
         const val PASTA = "fotos"
+        const val SUFIXO_MASCARAS = ".mascaras"
         /** Fotos de celular raramente passam de 15 MB; acima de 40 MB recusamos. */
         const val TAMANHO_MAXIMO = 40 * 1024 * 1024
     }

@@ -20,6 +20,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import br.com.alinealves.avaliacaopostural.data.imagem.CarregadorImagens
+import br.com.alinealves.avaliacaopostural.data.recorte.CarregadorRecortes
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -29,7 +30,11 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 interface ImagensEntryPoint {
     fun carregadorImagens(): CarregadorImagens
+    fun carregadorRecortes(): CarregadorRecortes
 }
+
+fun carregadorRecortes(context: Context): CarregadorRecortes =
+    EntryPointAccessors.fromApplication(context.applicationContext, ImagensEntryPoint::class.java).carregadorRecortes()
 
 private sealed interface EstadoImagem {
     data object Carregando : EstadoImagem

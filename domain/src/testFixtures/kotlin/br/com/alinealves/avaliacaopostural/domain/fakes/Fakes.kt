@@ -5,6 +5,9 @@ import br.com.alinealves.avaliacaopostural.domain.model.Aluno
 import br.com.alinealves.avaliacaopostural.domain.model.Avaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.CodigoMedida
 import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.geometry.Mascara
+import br.com.alinealves.avaliacaopostural.domain.model.CamadaRecorte
+import br.com.alinealves.avaliacaopostural.domain.model.CapturaAnalise
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
 import br.com.alinealves.avaliacaopostural.domain.model.OrigemPonto
 import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
@@ -25,6 +28,9 @@ import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.TipoPonto
 import br.com.alinealves.avaliacaopostural.domain.model.Vista
 import br.com.alinealves.avaliacaopostural.domain.repository.AlunoRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoRecortes
+import br.com.alinealves.avaliacaopostural.domain.repository.RecorteRepository
+import br.com.alinealves.avaliacaopostural.domain.repository.SegmentadorPessoa
 import br.com.alinealves.avaliacaopostural.domain.repository.ArmazenamentoFotos
 import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.FalhaImportacaoFoto
@@ -323,3 +329,72 @@ fun avaliacaoExemplo(
     consentimentoEm = data,
     consentimentoVersao = "1",
 )
+
+class FakeRecorteRepository : RecorteRepository {
+    private var proximoId = 1L
+    val camadas = MutableStateFlow<Map<Long, CamadaRecorte>>(emptyMap())
+    val capturas = MutableStateFlow<List<CapturaAnalise>>(emptyList())
+
+    override fun observarCamadas(fotoId: Long): Flow<List<CamadaRecorte>> =
+        camadas.map { m -> m.values.filter { it.fotoId == fotoId }.sortedBy { it.ordem } }
+
+    override suspend fun salvarCamada(camada: CamadaRecorte): Long {
+        val id = if (camada.id == 0L) proximoId++ else camada.id
+        camadas.update { it + (id to camada.copy(id = id)) }
+        return id
+    }
+
+    override suspend fun removerCamada(id: Long) = camadas.update { it - id }
+
+    override fun observarCapturas(avaliacaoId: Long): Flow<List<CapturaAnalise>> =
+        capturas.map { l -> l.filter { it.avaliacaoId == avaliacaoId } }
+
+    override suspend fun salvarCaptura(captura: CapturaAnalise): Long {
+        val id = proximoId++
+        capturas.update { it + captura.copy(id = id) }
+        return id
+    }
+}
+
+class FakeArmazenamentoRecortes : ArmazenamentoRecortes {
+    val arquivos = mutableMapOf<String, Mascara>()
+    val capturas = mutableMapOf<String, ByteArray>()
+
+    override suspend fun salvarMascara(foto: FotoAvaliacao, nome: String, mascara: Mascara): String {
+        val caminho = "${foto.caminhoArquivo}.mascaras/$nome.msk.enc"
+        arquivos[caminho] = mascara.copia()
+        return caminho
+    }
+
+    override suspend fun lerMascara(caminho: String): Mascara? = arquivos[caminho]?.copia()
+
+    override fun caminhoPessoa(foto: FotoAvaliacao) = "${foto.caminhoArquivo}.mascaras/pessoa.msk.enc"
+
+    override suspend fun excluir(caminho: String) {
+        arquivos.remove(caminho)
+    }
+
+    override suspend fun salvarCaptura(avaliacaoId: Long, jpeg: ByteArray): String {
+        val caminho = "fotos/$avaliacaoId/capturas/${capturas.size + 1}.jpg.enc"
+        capturas[caminho] = jpeg
+        return caminho
+    }
+}
+
+/** Devolve um retângulo cobrindo a área entre os pontos (pessoa "chapada"), ou [mascara] se definida. */
+class FakeSegmentador(var mascara: Mascara? = null, var falha: String? = null) : SegmentadorPessoa {
+    override val versaoModelo = "segmentador-teste"
+    var chamadas = 0
+    override suspend fun segmentar(foto: FotoAvaliacao, pontos: List<PontoAnatomico>): Mascara {
+        chamadas++
+        falha?.let { throw FalhaDeteccao(it) }
+        mascara?.let { return it }
+        val xs = pontos.map { (it.x * foto.larguraPx).toInt() }
+        val ys = pontos.map { (it.y * foto.alturaPx).toInt() }
+        val x0 = xs.min() - 20
+        val y0 = ys.min() - 60
+        val w = xs.max() + 20 - x0
+        val h = ys.max() + 10 - y0
+        return Mascara(w, h, x0, y0, ByteArray(w * h) { 255.toByte() })
+    }
+}

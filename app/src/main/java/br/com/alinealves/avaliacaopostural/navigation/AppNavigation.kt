@@ -14,6 +14,7 @@ import br.com.alinealves.avaliacaopostural.feature.aluno.lista.AlunoListRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.ConsentimentoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
+import br.com.alinealves.avaliacaopostural.feature.avaliacao.recorte.RecorteRoute
 import br.com.alinealves.avaliacaopostural.feature.profissional.PerfilProfissionalRoute
 
 @Composable
@@ -73,7 +74,15 @@ fun AppNavigation() {
                 )
             }
             entry<PontosFoto> { rota ->
-                FotoPontosRoute(avaliacaoId = rota.avaliacaoId, slot = rota.slot, onVoltar = voltar)
+                FotoPontosRoute(
+                    avaliacaoId = rota.avaliacaoId,
+                    slot = rota.slot,
+                    onVoltar = voltar,
+                    onRecortar = { backStack.add(RecorteFoto(rota.avaliacaoId, rota.slot)) },
+                )
+            }
+            entry<RecorteFoto> { rota ->
+                RecorteRoute(avaliacaoId = rota.avaliacaoId, slot = rota.slot, onVoltar = voltar)
             }
         },
     )

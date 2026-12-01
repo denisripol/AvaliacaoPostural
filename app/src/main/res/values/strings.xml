@@ -170,6 +170,47 @@
     <string name="dica_adams">Ponto mais alto do tronco deste lado, com o aluno inclinado para a frente.</string>
     <string name="dica_ia">Toque onde o ponto deve ficar; ele substitui a posição estimada pela IA.</string>
 
+    <!-- Recorte de segmentos -->
+    <string name="recorte_titulo">Recorte de segmentos</string>
+    <string name="recorte_abrir">Recortar segmentos</string>
+    <string name="recorte_automatico">Recorte automático</string>
+    <string name="recorte_laco">Laço (recorte livre)</string>
+    <string name="recorte_laco_instrucao">Desenhe com o dedo o contorno da área a recortar e solte para fechar.</string>
+    <string name="recorte_ajuste_instrucao">Ajuste o recorte de %1$s pintando com o dedo: \"Adicionar\" inclui área, \"Remover\" tira.</string>
+    <string name="recorte_pincel_adicionar">Adicionar</string>
+    <string name="recorte_pincel_remover">Remover</string>
+    <string name="recorte_pincel_tamanho">Pincel: %1$d px</string>
+    <string name="recorte_desfazer">Desfazer</string>
+    <string name="recorte_confirmar">Confirmar recorte</string>
+    <string name="recorte_camadas">Camadas</string>
+    <string name="recorte_sem_camadas">Nenhum recorte ainda. Use o recorte automático ou o laço.</string>
+    <string name="recorte_movida">Fora da posição original</string>
+    <string name="recorte_posicao">Ângulo: %1$s° · Escala: %2$s×</string>
+    <string name="recorte_dica_gestos">Arraste com um dedo para mover; use dois dedos para girar e ampliar.</string>
+    <string name="recorte_espelhar">Espelhar</string>
+    <string name="recorte_transparencia">Transparência: %1$d%%</string>
+    <string name="recorte_voltar_original">Voltar à posição original</string>
+    <string name="recorte_aviso_medidas">Os recortes servem só para análise visual: as medidas continuam calculadas sobre a foto original.</string>
+    <string name="recorte_capturar">Capturar tela para o laudo</string>
+    <string name="recorte_captura_titulo">Captura para o laudo</string>
+    <string name="recorte_captura_legenda">Legenda</string>
+    <string name="recorte_captura_salva">Captura salva. Ela poderá ser incluída no PDF.</string>
+    <string name="recorte_falha_segmentacao">Não foi possível separar a pessoa do fundo nesta foto. Use o laço.</string>
+    <string name="recorte_vazio">O recorte ficou vazio.</string>
+    <string name="recorte_nao_salvo">Não foi possível salvar (a avaliação pode estar aprovada).</string>
+
+    <string name="segmento_cabeca">Cabeça e pescoço</string>
+    <string name="segmento_tronco">Tronco</string>
+    <string name="segmento_braco_d">Ombro e braço direitos</string>
+    <string name="segmento_braco_e">Ombro e braço esquerdos</string>
+    <string name="segmento_pelve">Pelve</string>
+    <string name="segmento_perna_d">Coxa e perna direitas</string>
+    <string name="segmento_perna_e">Coxa e perna esquerdas</string>
+    <string name="segmento_pe_d">Pé direito</string>
+    <string name="segmento_pe_e">Pé esquerdo</string>
+    <string name="segmento_livre">Recorte livre</string>
+    <string name="segmento_livre_n">Recorte livre %1$d</string>
+
     <!-- Simetrógrafo -->
     <string name="camada_grade">Grade</string>
     <string name="camada_prumo">Prumo</string>
