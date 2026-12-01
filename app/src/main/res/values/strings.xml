@@ -438,4 +438,32 @@
         <item quantity="many">%d achados dependem de pontos com confiança baixa: confirme os pontos ou remova os achados.</item>
         <item quantity="other">%d achados dependem de pontos com confiança baixa: confirme os pontos ou remova os achados.</item>
     </plurals>
+
+    <!-- Laudo em PDF e histórico (Etapa 8) -->
+    <string name="laudo_abrir_tela">Laudo em PDF</string>
+    <string name="laudo_titulo">Laudo em PDF</string>
+    <string name="laudo_explicacao">O laudo traz os dados do aluno, as fotos com o simetrógrafo e os pontos, as medidas registradas na aprovação, a conclusão aprovada e o profissional responsável.</string>
+    <string name="laudo_borrar_rosto">Borrar o rosto nas fotos</string>
+    <string name="laudo_borrar_rosto_detalhe">Recomendado (LGPD). Usa os pontos da face para cobrir o rosto.</string>
+    <string name="laudo_incluir_capturas">Incluir as capturas de análise</string>
+    <string name="laudo_gerar">Gerar PDF</string>
+    <string name="laudo_pronto">%1$s (%2$d páginas)</string>
+    <string name="laudo_abrir">Abrir</string>
+    <string name="laudo_compartilhar">Compartilhar</string>
+    <string name="laudo_salvar">Salvar no aparelho…</string>
+    <string name="laudo_salvo">PDF salvo.</string>
+    <string name="laudo_aviso_dados">O PDF contém dados pessoais e fotos do aluno. Compartilhe apenas com quem tiver autorização.</string>
+    <string name="laudo_erro_nao_aprovada">O laudo só pode ser gerado depois que a avaliação for aprovada.</string>
+    <string name="laudo_erro_falha">Não foi possível gerar o PDF.</string>
+    <string name="laudo_erro_exportar">Não foi possível abrir, compartilhar ou salvar o PDF.</string>
+
+    <string name="comparacao_abrir">Comparar avaliações</string>
+    <string name="comparacao_titulo">Comparar avaliações</string>
+    <string name="comparacao_avaliacao_1">Avaliação 1</string>
+    <string name="comparacao_avaliacao_2">Avaliação 2</string>
+    <string name="comparacao_explicacao">Medidas registradas na aprovação de cada avaliação. Diferença = mais recente − mais antiga (magnitude do desvio; no ângulo craniovertebral, o próprio ângulo).</string>
+    <string name="comparacao_insuficiente">A comparação precisa de pelo menos duas avaliações aprovadas.</string>
+    <string name="comparacao_sem_medidas">Nenhuma medida registrada nestas avaliações.</string>
+    <string name="comparacao_diferenca">Diferença: %1$s</string>
+    <string name="comparacao_sentido_mudou">o desvio mudou de lado/sentido</string>
 </resources>

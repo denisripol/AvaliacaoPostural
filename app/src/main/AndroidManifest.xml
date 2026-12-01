@@ -27,6 +27,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Laudo em PDF: entregue a outro app só por ação do profissional (compartilhar/abrir), com permissão temporária. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/arquivos_compartilhados" />
+        </provider>
+
         <!-- Photo Picker em aparelhos antigos (Android 8–10): pede ao Google Play o módulo do seletor.
              Sem ele, o seletor cai no ACTION_OPEN_DOCUMENT. Nenhuma permissão de armazenamento é necessária. -->
         <service

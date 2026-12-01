@@ -68,13 +68,14 @@ fun ConclusaoRoute(
     onVoltar: () -> Unit,
     onAbrirFoto: (slot: Int) -> Unit,
     onAbrirPerfil: () -> Unit,
+    onAbrirLaudo: () -> Unit,
     viewModel: ConclusaoViewModel = hiltViewModel<ConclusaoViewModel, ConclusaoViewModel.Factory>(
         key = "conclusao-$avaliacaoId",
         creationCallback = { it.create(avaliacaoId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ConclusaoScreen(state, viewModel, onVoltar, onAbrirFoto, onAbrirPerfil)
+    ConclusaoScreen(state, viewModel, onVoltar, onAbrirFoto, onAbrirPerfil, onAbrirLaudo)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,6 +86,7 @@ private fun ConclusaoScreen(
     onVoltar: () -> Unit,
     onAbrirFoto: (Int) -> Unit,
     onAbrirPerfil: () -> Unit,
+    onAbrirLaudo: () -> Unit,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -124,7 +126,7 @@ private fun ConclusaoScreen(
                 state.carregando -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 state.erro -> Text(stringResource(R.string.achados_erro_regras), Modifier.align(Alignment.Center).padding(24.dp))
                 revisao == null -> Text(stringResource(R.string.fotos_nao_encontrada), Modifier.align(Alignment.Center))
-                else -> Conteudo(state, revisao, vm, onAbrirFoto, onAbrirPerfil)
+                else -> Conteudo(state, revisao, vm, onAbrirFoto, onAbrirPerfil, onAbrirLaudo)
             }
         }
     }
@@ -139,11 +141,12 @@ private fun Conteudo(
     vm: ConclusaoViewModel,
     onAbrirFoto: (Int) -> Unit,
     onAbrirPerfil: () -> Unit,
+    onAbrirLaudo: () -> Unit,
 ) {
     val editavel = state.editavel
     val pendentes = revisao.itens.count { it.pendente }
     LazyColumn(contentPadding = PaddingValues(bottom = 32.dp)) {
-        if (!editavel) item { CartaoAprovada(revisao) }
+        if (!editavel) item { CartaoAprovada(revisao, onAbrirLaudo) }
 
         // ---------- itens ----------
         item {
@@ -233,7 +236,7 @@ private fun Conteudo(
 }
 
 @Composable
-private fun CartaoAprovada(revisao: RevisaoAvaliacao) {
+private fun CartaoAprovada(revisao: RevisaoAvaliacao, onAbrirLaudo: () -> Unit) {
     val a = revisao.avaliacao
     Card(
         Modifier
@@ -255,6 +258,9 @@ private fun CartaoAprovada(revisao: RevisaoAvaliacao) {
                 stringResource(R.string.conclusao_versoes, a.versaoApp.orEmpty(), a.regrasVersao.orEmpty()),
                 style = MaterialTheme.typography.bodySmall,
             )
+            Button(onClick = onAbrirLaudo, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.laudo_abrir_tela))
+            }
         }
     }
 }

@@ -40,6 +40,10 @@ import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.RegrasRepository
 import br.com.alinealves.avaliacaopostural.domain.repository.ConclusaoRepository
 import br.com.alinealves.avaliacaopostural.domain.common.InfoApp
+import br.com.alinealves.avaliacaopostural.domain.laudo.ArquivoLaudo
+import br.com.alinealves.avaliacaopostural.domain.laudo.ConteudoLaudo
+import br.com.alinealves.avaliacaopostural.domain.laudo.GeradorLaudo
+import br.com.alinealves.avaliacaopostural.domain.laudo.OpcoesLaudo
 import br.com.alinealves.avaliacaopostural.domain.model.Aprovacao
 import br.com.alinealves.avaliacaopostural.domain.model.DecisaoAchado
 import br.com.alinealves.avaliacaopostural.domain.model.MedidaRegistrada
@@ -360,6 +364,19 @@ class FakeConclusaoRepository(private val avaliacoes: FakeAvaliacaoRepository) :
 
     override fun observarMedidasRegistradas(avaliacaoId: Long): Flow<List<MedidaRegistrada>> =
         medidas.map { l -> l.filter { it.avaliacaoId == avaliacaoId } }
+}
+
+class FakeGeradorLaudo : GeradorLaudo {
+    var ultimo: ConteudoLaudo? = null
+    var ultimasOpcoes: OpcoesLaudo? = null
+    var falha: Exception? = null
+
+    override suspend fun gerar(conteudo: ConteudoLaudo, opcoes: OpcoesLaudo): ArquivoLaudo {
+        falha?.let { throw it }
+        ultimo = conteudo
+        ultimasOpcoes = opcoes
+        return ArquivoLaudo("/tmp/laudo_${conteudo.avaliacao.id}.pdf", "avaliacao_postural.pdf", 3 + conteudo.fotos.size)
+    }
 }
 
 class FakeInfoApp(override val versaoApp: String = "1.0-teste") : InfoApp

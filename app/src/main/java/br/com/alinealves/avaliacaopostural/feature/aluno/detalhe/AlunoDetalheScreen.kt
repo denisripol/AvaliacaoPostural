@@ -25,6 +25,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,6 +44,7 @@ import br.com.alinealves.avaliacaopostural.R
 import br.com.alinealves.avaliacaopostural.domain.model.Aluno
 import br.com.alinealves.avaliacaopostural.domain.model.Protocolo
 import br.com.alinealves.avaliacaopostural.domain.model.ResumoAvaliacao
+import br.com.alinealves.avaliacaopostural.domain.model.StatusAvaliacao
 import br.com.alinealves.avaliacaopostural.ui.components.Textos
 
 @Composable
@@ -52,12 +54,13 @@ fun AlunoDetalheRoute(
     onEditar: () -> Unit,
     onNovaAvaliacao: () -> Unit,
     onAbrirAvaliacao: (Long) -> Unit,
+    onComparar: () -> Unit,
     viewModel: AlunoDetalheViewModel = hiltViewModel<AlunoDetalheViewModel, AlunoDetalheViewModel.Factory>(
         creationCallback = { it.create(alunoId) },
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    AlunoDetalheScreen(state, onVoltar, onEditar, onNovaAvaliacao, onAbrirAvaliacao)
+    AlunoDetalheScreen(state, onVoltar, onEditar, onNovaAvaliacao, onAbrirAvaliacao, onComparar)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,6 +71,7 @@ fun AlunoDetalheScreen(
     onEditar: () -> Unit,
     onNovaAvaliacao: () -> Unit,
     onAbrirAvaliacao: (Long) -> Unit,
+    onComparar: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -117,6 +121,14 @@ fun AlunoDetalheScreen(
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
                         )
+                    }
+                    // Histórico: comparação só entre avaliações aprovadas (medidas registradas na aprovação).
+                    if (state.avaliacoes.count { it.avaliacao.status == StatusAvaliacao.APROVADA } >= 2) {
+                        item {
+                            OutlinedButton(onClick = onComparar, modifier = Modifier.fillMaxWidth()) {
+                                Text(stringResource(R.string.comparacao_abrir))
+                            }
+                        }
                     }
                     if (state.avaliacoes.isEmpty()) {
                         item {

@@ -81,6 +81,7 @@ fun FotosAvaliacaoRoute(
     onVerPontos: (slot: Int) -> Unit,
     onVerAchados: () -> Unit,
     onVerConclusao: () -> Unit,
+    onVerLaudo: () -> Unit,
     viewModel: FotosAvaliacaoViewModel = hiltViewModel<FotosAvaliacaoViewModel, FotosAvaliacaoViewModel.Factory>(
         creationCallback = { it.create(avaliacaoId) },
     ),
@@ -116,6 +117,7 @@ fun FotosAvaliacaoRoute(
         onVerPontos = onVerPontos,
         onVerAchados = onVerAchados,
         onVerConclusao = onVerConclusao,
+        onVerLaudo = onVerLaudo,
         onMensagemExibida = viewModel::mensagemExibida,
         onPedirExclusao = viewModel::pedirExclusao,
         onConfirmarExclusao = viewModel::confirmarExclusao,
@@ -135,6 +137,7 @@ fun FotosAvaliacaoScreen(
     onVerPontos: (Int) -> Unit,
     onVerAchados: () -> Unit,
     onVerConclusao: () -> Unit,
+    onVerLaudo: () -> Unit,
     onMensagemExibida: () -> Unit,
     onPedirExclusao: () -> Unit,
     onConfirmarExclusao: () -> Unit,
@@ -202,6 +205,7 @@ fun FotosAvaliacaoScreen(
                     onAbrirSlot = { slotAberto = it },
                     onVerAchados = onVerAchados,
                     onVerConclusao = onVerConclusao,
+                    onVerLaudo = onVerLaudo,
                 )
             }
         }
@@ -257,6 +261,7 @@ private fun GradeSlots(
     onAbrirSlot: (Int) -> Unit,
     onVerAchados: () -> Unit,
     onVerConclusao: () -> Unit,
+    onVerLaudo: () -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 150.dp),
@@ -265,7 +270,7 @@ private fun GradeSlots(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias, onVerAchados, onVerConclusao)
+            Cabecalho(dados, importando.isNotEmpty(), editavel, onEscolherVarias, onVerAchados, onVerConclusao, onVerLaudo)
         }
         items(dados.slots, key = { it.slot.id }) { item ->
             SlotCard(
@@ -286,6 +291,7 @@ private fun Cabecalho(
     onEscolherVarias: () -> Unit,
     onVerAchados: () -> Unit,
     onVerConclusao: () -> Unit,
+    onVerLaudo: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
@@ -302,6 +308,12 @@ private fun Cabecalho(
             }
             Button(onClick = onVerConclusao, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.conclusao_abrir))
+            }
+            // Seção 12: laudo só para avaliação aprovada.
+            if (!editavel) {
+                Button(onClick = onVerLaudo, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.laudo_abrir_tela))
+                }
             }
         }
         when {

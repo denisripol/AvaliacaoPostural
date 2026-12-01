@@ -190,6 +190,22 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Room v6 (AutoMigration 5→6). Tela `ConclusaoScreen` (rota `ConclusaoAvaliacao`, botão nas fotos): itens com
   Aceitar/Editar/Remover/Desfazer, observações, texto com gravação automática (800 ms), pendências e confirmação.
 
+## Laudo em PDF e histórico (Etapa 8)
+- `GerarLaudo` (domain/usecase/laudo): recusa se status != APROVADA (seção 12); monta `ConteudoLaudo` com medidas da
+  tabela `medida` (registro da aprovação), simetrógrafo recalculado dos ajustes gravados, pontos efetivos, capturas,
+  versões (app, modelos de pose, regras, protocolo). `GeradorLaudo` → `GeradorLaudoPdf` (data/laudo, PdfDocument A4):
+  capa, uma página por foto (foto ~2× o tamanho impresso + grade/prumo/níveis no sistema corrigido + pontos laranja=IA
+  e verde=profissional + tabela), conclusão com assinatura, capturas com legenda. Textos do laudo em `NomesRelatorio`.
+- Rosto: `RegiaoRosto.estimar` (domain, pontos da face, caixa generosa) → pixelação forte numa CÓPIA do bitmap. Opção
+  ligada por padrão.
+- PDF temporário em `cacheDir/laudos/` (FileProvider `${applicationId}.arquivos`, só essa pasta): Abrir/Compartilhar
+  com permissão temporária, ou Salvar via CreateDocument. Não é apagado ao sair da tela (o app de destino pode ler
+  depois); é substituído na próxima geração e apagado no `AvaliacaoPosturalApp.onCreate`.
+- Histórico: `ObservarAvaliacoesAprovadas` + `CompararAvaliacoes` (só aprovadas, mesmo aluno, A = mais antiga) →
+  `ComparacaoAvaliacoes.comparar` junta por (vista, medida, componente); diferença = B − A (magnitude), `sentidoMudou`,
+  `variacaoClassificacao`. Tela `ComparacaoScreen` (botão no detalhe do aluno com ≥ 2 aprovadas): fotos lado a lado
+  por vista + tabela.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.
@@ -201,8 +217,10 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Etapa 5.1 concluída (2026-12-01): recorte automático (9 segmentos) e por laço, pincel, camadas, espelho, transparência, captura.
 - Etapa 6 concluída (2026-12-01): 12 medidas, regras_v1.json (provisório), motor de regras, padrões, lista de achados.
 - Etapa 7 concluída (2026-12-01): revisão item a item, observações, texto por template, aprovação com registro.
-- Ainda não validado em aparelho real (Etapas 2–7): o usuário não reportou testes no dispositivo.
+- Etapa 8 concluída (2026-12-01): laudo em PDF (só aprovada, rosto borrado opcional, capturas), histórico e comparação.
+  MVP completo segundo a seção 11.
+- Ainda não validado em aparelho real (Etapas 2–8): o usuário não reportou testes no dispositivo. O PDF nunca foi
+  aberto num visualizador real (tamanho do arquivo, aparência e borrar rosto precisam de conferência).
 - Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas;
   revisar textos fixos do template (abertura/fechamento) e decidir se haverá "reabrir avaliação aprovada".
-- Próxima: Etapa 8 (PDF com PdfDocument só se APROVADA, borrar rosto opcional, capturas com legenda; histórico e
-  comparação lado a lado usando `medida` gravada).
+- Próximos passos: validação em aparelho, calibração com o cliente, faixas clínicas; fase 2 (backend/LLM, câmera guiada).

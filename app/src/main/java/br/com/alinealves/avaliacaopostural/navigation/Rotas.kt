@@ -41,3 +41,11 @@ data class ConclusaoAvaliacao(val avaliacaoId: Long) : Rota
 /** Recorte de segmentos corporais de uma foto (seção 5A). */
 @Serializable
 data class RecorteFoto(val avaliacaoId: Long, val slot: Int) : Rota
+
+/** Laudo em PDF de uma avaliação aprovada (Etapa 8). */
+@Serializable
+data class LaudoAvaliacao(val avaliacaoId: Long) : Rota
+
+/** Histórico: comparação lado a lado de duas avaliações aprovadas do aluno (Etapa 8). */
+@Serializable
+data class ComparacaoAvaliacoes(val alunoId: Long) : Rota

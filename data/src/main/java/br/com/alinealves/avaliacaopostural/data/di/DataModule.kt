@@ -13,6 +13,8 @@ import br.com.alinealves.avaliacaopostural.data.repository.ConclusaoRepositoryIm
 import br.com.alinealves.avaliacaopostural.domain.repository.ConclusaoRepository
 import br.com.alinealves.avaliacaopostural.domain.conclusion.ConclusionWriter
 import br.com.alinealves.avaliacaopostural.domain.conclusion.TemplateConclusionWriter
+import br.com.alinealves.avaliacaopostural.domain.laudo.GeradorLaudo
+import br.com.alinealves.avaliacaopostural.data.laudo.GeradorLaudoPdf
 import br.com.alinealves.avaliacaopostural.data.local.security.ChaveBancoProvider
 import br.com.alinealves.avaliacaopostural.data.local.security.CriptografiaArquivos
 import br.com.alinealves.avaliacaopostural.data.local.security.TinkProvider
@@ -112,6 +114,9 @@ abstract class RepositoryModule {
     /** MVP: template offline. Fase 2: LlmConclusionWriter (backend próprio). */
     @Binds
     abstract fun bindConclusionWriter(impl: TemplateConclusionWriter): ConclusionWriter
+
+    @Binds
+    abstract fun bindGeradorLaudo(impl: GeradorLaudoPdf): GeradorLaudo
 
     /** Fase 2: trocar por um detector próprio é só mudar este binding. */
     @Binds

@@ -2,8 +2,13 @@ package br.com.alinealves.avaliacaopostural.domain.conclusion
 
 import br.com.alinealves.avaliacaopostural.domain.model.CodigoMedida
 import br.com.alinealves.avaliacaopostural.domain.model.ComponenteMedida
+import br.com.alinealves.avaliacaopostural.domain.model.Direcao
+import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
+import br.com.alinealves.avaliacaopostural.domain.model.MotivoIndisponivel
 import br.com.alinealves.avaliacaopostural.domain.model.OrigemMedida
+import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.model.Vista
+import br.com.alinealves.avaliacaopostural.domain.rules.Classificacao
 
 /**
  * Nomes em português usados no TEXTO da conclusão e no laudo (que são sempre em pt-BR).
@@ -46,6 +51,52 @@ object NomesRelatorio {
         ComponenteMedida.QUADRIL -> "quadril"
         ComponenteMedida.JOELHO -> "joelho"
         ComponenteMedida.TORNOZELO -> "tornozelo"
+    }
+
+    /** O sentido D/E muda de significado conforme a medida (ver [Direcao]). */
+    fun direcao(codigo: CodigoMedida, d: Direcao): String = when (d) {
+        Direcao.DIREITA -> when (codigo) {
+            CodigoMedida.GIBOSIDADE -> "mais alto à direita"
+            CodigoMedida.DESVIO_LATERAL_CORPO, CodigoMedida.INCLINACAO_CABECA -> "para a direita"
+            else -> "direito mais baixo"
+        }
+        Direcao.ESQUERDA -> when (codigo) {
+            CodigoMedida.GIBOSIDADE -> "mais alto à esquerda"
+            CodigoMedida.DESVIO_LATERAL_CORPO, CodigoMedida.INCLINACAO_CABECA -> "para a esquerda"
+            else -> "esquerdo mais baixo"
+        }
+        Direcao.ANTERIOR -> "à frente do prumo"
+        Direcao.POSTERIOR -> "atrás do prumo"
+        Direcao.VALGO -> "valgo"
+        Direcao.VARO -> "varo"
+        Direcao.FLEXO -> "flexo"
+        Direcao.HIPEREXTENSAO -> "hiperextensão"
+        Direcao.ANTEVERSAO -> "anteversão"
+        Direcao.RETROVERSAO -> "retroversão"
+    }
+
+    fun classificacao(c: Classificacao): String = when (c) {
+        Classificacao.NORMAL -> "Normal"
+        Classificacao.LEVE -> "Leve"
+        Classificacao.MODERADO -> "Moderado"
+        Classificacao.ACENTUADO -> "Acentuado"
+    }
+
+    fun sexo(s: Sexo): String = when (s) {
+        Sexo.MASCULINO -> "Masculino"
+        Sexo.FEMININO -> "Feminino"
+    }
+
+    fun lateralidade(l: Lateralidade): String = when (l) {
+        Lateralidade.DESTRO -> "Destro"
+        Lateralidade.CANHOTO -> "Canhoto"
+        Lateralidade.AMBIDESTRO -> "Ambidestro"
+    }
+
+    fun motivo(m: MotivoIndisponivel): String = when (m) {
+        MotivoIndisponivel.PONTOS_FALTANDO -> "pontos não marcados"
+        MotivoIndisponivel.SEM_CALIBRACAO -> "sem calibração"
+        MotivoIndisponivel.PONTOS_COINCIDENTES -> "pontos sobrepostos"
     }
 
     /** Seção 6: deixar claro no relatório o que foi "aproximado por IA" e o que foi "marcado pelo profissional". */

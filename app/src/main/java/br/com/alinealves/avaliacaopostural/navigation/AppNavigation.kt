@@ -13,6 +13,8 @@ import br.com.alinealves.avaliacaopostural.feature.aluno.detalhe.AlunoDetalheRou
 import br.com.alinealves.avaliacaopostural.feature.aluno.lista.AlunoListRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.AchadosRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.conclusao.ConclusaoRoute
+import br.com.alinealves.avaliacaopostural.feature.avaliacao.laudo.LaudoRoute
+import br.com.alinealves.avaliacaopostural.feature.aluno.comparacao.ComparacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.ConsentimentoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
@@ -47,6 +49,7 @@ fun AppNavigation() {
                     onEditar = { backStack.add(FormularioAluno(rota.alunoId)) },
                     onNovaAvaliacao = { backStack.add(NovaAvaliacao(rota.alunoId)) },
                     onAbrirAvaliacao = { id -> backStack.add(FotosAvaliacao(id)) },
+                    onComparar = { backStack.add(ComparacaoAvaliacoes(rota.alunoId)) },
                 )
             }
             entry<FormularioAluno> { rota ->
@@ -75,6 +78,7 @@ fun AppNavigation() {
                     onVerPontos = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
                     onVerAchados = { backStack.add(AchadosAvaliacao(rota.avaliacaoId)) },
                     onVerConclusao = { backStack.add(ConclusaoAvaliacao(rota.avaliacaoId)) },
+                    onVerLaudo = { backStack.add(LaudoAvaliacao(rota.avaliacaoId)) },
                 )
             }
             entry<ConclusaoAvaliacao> { rota ->
@@ -83,6 +87,7 @@ fun AppNavigation() {
                     onVoltar = voltar,
                     onAbrirFoto = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
                     onAbrirPerfil = { backStack.add(PerfilProfissional) },
+                    onAbrirLaudo = { backStack.add(LaudoAvaliacao(rota.avaliacaoId)) },
                 )
             }
             entry<AchadosAvaliacao> { rota ->
@@ -99,6 +104,12 @@ fun AppNavigation() {
                     onVoltar = voltar,
                     onRecortar = { backStack.add(RecorteFoto(rota.avaliacaoId, rota.slot)) },
                 )
+            }
+            entry<LaudoAvaliacao> { rota ->
+                LaudoRoute(avaliacaoId = rota.avaliacaoId, onVoltar = voltar)
+            }
+            entry<ComparacaoAvaliacoes> { rota ->
+                ComparacaoRoute(alunoId = rota.alunoId, onVoltar = voltar)
             }
             entry<RecorteFoto> { rota ->
                 RecorteRoute(avaliacaoId = rota.avaliacaoId, slot = rota.slot, onVoltar = voltar)
