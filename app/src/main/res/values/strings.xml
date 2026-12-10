@@ -1,5 +1,5 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
-    <string name="app_name">Avaliação Postural</string>
+    <string name="app_name">DOXA POSTURE</string>
 
     <!-- Comum -->
     <string name="acao_voltar">Voltar</string>

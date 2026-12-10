@@ -36,7 +36,7 @@ detecta pontos anatômicos no aparelho, mede desvios, classifica por regras e ge
 - Profissional: **um por aparelho**, campos "Nome" e "Número de registro" (genérico: pode ser qualquer profissional da saúde).
 - Criptografia: banco com SQLCipher; fotos (Etapa 2) com Tink + Keystore (Jetpack Security está deprecated).
 - Faixas clínicas do `regras_v1.json` e slots 6–8 do protocolo: definidos pelo profissional.
-- Adiados: bloqueio por PIN/biometria; nome do app/identidade visual.
+- Adiados: bloqueio por PIN/biometria. Nome do app: **DOXA POSTURE** (2026-12-10, `app_name`).
 - Git: um commit por etapa.
 
 ## Regras de arquitetura
@@ -207,6 +207,8 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   por vista + tabela.
 
 ## Visual
+- Ícone: logo DOXA (prata + X dourado) sobre fundo preto. Adaptive icon em `mipmap-anydpi` com PNGs por densidade
+  (`ic_launcher_foreground`, `ic_launcher_monochrome` p/ ícone temático) e `ic_launcher-playstore.png` (512 px) em `app/src/main`.
 - `Modifier.fundoCorpoGirando()` (ui/components): corpo 3D de braços abertos girando (12 s por volta) sobre grade + prumo, desenhado
   em código no drawBehind (sem recomposição; parado se animações do sistema estiverem desligadas). Usado só nas telas de
   cadastro: lista de alunos, formulário, detalhe do aluno e perfil do profissional. Não usar nas telas de foto/medida.
