@@ -206,6 +206,11 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   `variacaoClassificacao`. Tela `ComparacaoScreen` (botão no detalhe do aluno com ≥ 2 aprovadas): fotos lado a lado
   por vista + tabela.
 
+## Visual
+- `Modifier.fundoCorpoGirando()` (ui/components): corpo 3D de braços abertos girando (12 s por volta) sobre grade + prumo, desenhado
+  em código no drawBehind (sem recomposição; parado se animações do sistema estiverem desligadas). Usado só nas telas de
+  cadastro: lista de alunos, formulário, detalhe do aluno e perfil do profissional. Não usar nas telas de foto/medida.
+
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
 - Etapa 2 concluída (2026-12-01): detalhe do aluno, consentimento, avaliação (Room v2), 8 slots com Photo Picker, EXIF, Tink.

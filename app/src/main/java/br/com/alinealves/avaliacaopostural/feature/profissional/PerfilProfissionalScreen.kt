@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
+import br.com.alinealves.avaliacaopostural.ui.components.fundoCorpoGirando
 import br.com.alinealves.avaliacaopostural.domain.usecase.profissional.CampoProfissional
 import br.com.alinealves.avaliacaopostural.ui.theme.AvaliacaoPosturalTheme
 
@@ -80,6 +81,7 @@ fun PerfilProfissionalScreen(
         Box(
             Modifier
                 .fillMaxSize()
+                .fundoCorpoGirando()
                 .padding(padding)
         ) {
             if (state.carregando) {

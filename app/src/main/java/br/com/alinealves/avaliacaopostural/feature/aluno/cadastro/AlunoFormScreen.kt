@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
+import br.com.alinealves.avaliacaopostural.ui.components.fundoCorpoGirando
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.usecase.aluno.CampoAluno
@@ -144,6 +145,7 @@ fun AlunoFormScreen(state: AlunoFormUiState, hoje: LocalDate, acoes: AlunoFormAc
         Box(
             Modifier
                 .fillMaxSize()
+                .fundoCorpoGirando()
                 .padding(padding)
         ) {
             when {

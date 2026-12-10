@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
+import br.com.alinealves.avaliacaopostural.ui.components.fundoCorpoGirando
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.ui.components.Textos
 import br.com.alinealves.avaliacaopostural.ui.theme.AvaliacaoPosturalTheme
@@ -100,6 +101,7 @@ fun AlunoListScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                .fundoCorpoGirando()
                 .padding(padding)
         ) {
             if (!state.carregando && !state.perfilConfigurado) {

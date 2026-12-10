@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
+import br.com.alinealves.avaliacaopostural.ui.components.fundoCorpoGirando
 import br.com.alinealves.avaliacaopostural.domain.model.Aluno
 import br.com.alinealves.avaliacaopostural.domain.model.Protocolo
 import br.com.alinealves.avaliacaopostural.domain.model.ResumoAvaliacao
@@ -104,6 +105,7 @@ fun AlunoDetalheScreen(
         Box(
             Modifier
                 .fillMaxSize()
+                .fundoCorpoGirando()
                 .padding(padding)
         ) {
             val aluno = state.aluno
