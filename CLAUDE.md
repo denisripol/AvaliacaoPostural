@@ -211,13 +211,18 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Referência: `docs/novo_layout.png` (4 telas). Tema escuro FIXO (sem cor dinâmica nem tema claro): cores em
   `ui/theme/Color.kt` (`Paleta`: fundo #0E3A47, cartão #14495A, grade #2C6670, destaque #BFE6E3, alerta #E2674F,
   texto #E8F4F3, secundário #9DC3C4); `values/colors.xml` repete o fundo para a janela (sem clarão ao abrir).
-- Navegação: `Inicio` (raiz) → `ListaAlunos` → `DetalheAluno`. "Novo aluno" grava e segue para o detalhe do aluno
+- Navegação: `Abertura` (raiz) → `Avaliacoes` → `ListaAlunos` → `DetalheAluno`. "Novo aluno" grava e segue para o detalhe do aluno
   criado (substitui o formulário na pilha). Excluir aluno tira da pilha o detalhe dele e o que estiver acima.
-- Perfil profissional: só em painel de baixo (`PerfilProfissionalSheet`), aberto pelo ícone da tela inicial (ponto
-  laranja = sem perfil) e pela pendência SEM_PROFISSIONAL da conclusão. Não há mais rota nem banner de perfil.
+- Perfil profissional: só em painel de baixo (`PerfilProfissionalSheet`), aberto pelo `BotaoPerfil` da Abertura e de Avaliações
+  (ponto dourado = sem perfil) e pela pendência SEM_PROFISSIONAL da conclusão. Não há mais rota nem banner de perfil.
   O VM vive com a tela que mostra o painel; `recarregar()` ao fechar descarta edições e o "concluído".
-- `Modifier.fundoSimetrografo(comFigura)` (ui/components): estático, grade alinhada ao centro; `comFigura = true` só na
-  tela inicial (prumo tracejado + pontos); nas demais telas de cadastro só a grade discreta. Nada nas telas de foto/medida.
+- Abertura e Avaliações (`feature/inicio`, mesmo `InicioViewModel`; ref. `docs/PROMPT_TELA_ABERTURA.md` e
+  `docs/layout_abertura_doxa_posture.png`): `Modifier.fundoAbertura(alfaGrade)` = gradiente radial + grade 40 dp (Avaliações
+  com 35%). Abertura: logo em texto (último "A" dourado), saudação, `simbolo_postural.png` (drawable-nodpi, ampliado 1,3×
+  por causa da margem transparente) entre cantoneiras, botão dourado, rodapé com `ic_trofeu`. Em tela baixa só o quadro
+  encolhe (peso 1). Cores da abertura em `Paleta` (Gold, GoldLight, GoldDark, Background, ...); demais telas seguem #0E3A47.
+- `Modifier.fundoSimetrografo()` (ui/components): grade discreta estática das telas de cadastro (lista, detalhe,
+  formulário). Nada nas telas de foto/medida.
 - Componentes em `ui/components/Cartoes.kt`: `Cartao`, `BotaoPrincipalGrande`, `CartaoNavegacao`, `SeloStatus`.
 - Lista de alunos mostra a data da última avaliação (`ObservarUltimaAvaliacaoPorAluno`, consulta MAX(data));
   histórico mostra "N fotos · N achados" nas aprovadas (`ResumoAvaliacao.totalAchados`, itens ACEITO/EDITADO sem
@@ -240,7 +245,7 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Etapa 7 concluída (2026-12-01): revisão item a item, observações, texto por template, aprovação com registro.
 - Etapa 8 concluída (2026-12-01): laudo em PDF (só aprovada, rosto borrado opcional, capturas), histórico e comparação.
   MVP completo segundo a seção 11.
-- Novo layout (2026-12-11): tema escuro fixo, tela inicial, perfil em painel de baixo (ver "Visual"). Não conferido em aparelho.
+- Novo layout (2026-12-11): tema escuro fixo, perfil em painel de baixo, tela de Abertura + Avaliações (ver "Visual").
 - Ainda não validado em aparelho real (Etapas 2–8): o usuário não reportou testes no dispositivo. O PDF nunca foi
   aberto num visualizador real (tamanho do arquivo, aparência e borrar rosto precisam de conferência).
 - Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas;

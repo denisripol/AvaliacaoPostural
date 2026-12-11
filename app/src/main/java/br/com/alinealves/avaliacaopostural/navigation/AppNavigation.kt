@@ -19,11 +19,12 @@ import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.Conse
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.recorte.RecorteRoute
-import br.com.alinealves.avaliacaopostural.feature.inicio.InicioRoute
+import br.com.alinealves.avaliacaopostural.feature.inicio.AberturaRoute
+import br.com.alinealves.avaliacaopostural.feature.inicio.AvaliacoesRoute
 
 @Composable
 fun AppNavigation() {
-    val backStack = rememberNavBackStack(Inicio)
+    val backStack = rememberNavBackStack(Abertura)
     val voltar: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
 
     NavDisplay(
@@ -35,8 +36,12 @@ fun AppNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
-            entry<Inicio> {
-                InicioRoute(
+            entry<Abertura> {
+                AberturaRoute(onIniciar = { backStack.add(Avaliacoes) })
+            }
+            entry<Avaliacoes> {
+                AvaliacoesRoute(
+                    onVoltar = voltar,
                     onNovoAluno = { backStack.add(FormularioAluno()) },
                     onAbrirAlunos = { backStack.add(ListaAlunos) },
                 )

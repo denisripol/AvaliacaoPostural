@@ -11,12 +11,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+/** Estado da Abertura e de Avaliações (cada tela tem sua instância do ViewModel). */
 data class InicioUiState(
     val carregando: Boolean = true,
     val totalAlunos: Int = 0,
     /** Primeiro nome do profissional, para a saudação; null sem perfil. */
     val primeiroNome: String? = null,
-    /** false = mostrar o ponto laranja no ícone de perfil. Começa true para não piscar o aviso ao abrir. */
+    /** false = mostrar o ponto dourado no ícone de perfil. Começa true para não piscar o aviso ao abrir. */
     val perfilCompleto: Boolean = true,
 )
 
