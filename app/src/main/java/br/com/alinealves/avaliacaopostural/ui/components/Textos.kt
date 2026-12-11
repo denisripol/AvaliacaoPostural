@@ -51,6 +51,13 @@ object Textos {
         Sexo.FEMININO -> R.string.sexo_feminino
     }
 
+    /** "M" / "F", para listas compactas. */
+    @StringRes
+    fun sexoAbreviado(sexo: Sexo): Int = when (sexo) {
+        Sexo.MASCULINO -> R.string.sexo_masculino_abrev
+        Sexo.FEMININO -> R.string.sexo_feminino_abrev
+    }
+
     @StringRes
     fun lateralidade(l: Lateralidade): Int = when (l) {
         Lateralidade.DESTRO -> R.string.lateralidade_destro
@@ -62,6 +69,10 @@ object Textos {
 
     fun dataHora(instante: Instant, zona: ZoneId = ZoneId.systemDefault()): String =
         instante.atZone(zona).format(formatoDataHora)
+
+    /** Só a data (dd/MM/aaaa) de um instante, no fuso do aparelho. */
+    fun data(instante: Instant, zona: ZoneId = ZoneId.systemDefault()): String =
+        instante.atZone(zona).format(formatoData)
 
     @StringRes
     fun status(status: StatusAvaliacao): Int = when (status) {

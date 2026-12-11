@@ -1,58 +1,59 @@
 package br.com.alinealves.avaliacaopostural.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+/**
+ * Tema escuro fixo: não segue o tema do sistema nem a cor dinâmica do Android 12+.
+ * Tons intermediários (contêineres, superfícies) são misturas das cores da [Paleta].
+ */
+private val Esquema = darkColorScheme(
+    primary = Paleta.Destaque,
+    onPrimary = Paleta.Fundo,
+    primaryContainer = Paleta.Destaque,
+    onPrimaryContainer = Paleta.Fundo,
+    inversePrimary = Paleta.Fundo,
+    secondary = Paleta.TextoSecundario,
+    onSecondary = Paleta.Fundo,
+    secondaryContainer = Paleta.Grade,
+    onSecondaryContainer = Paleta.Texto,
+    tertiary = Paleta.Alerta,
+    onTertiary = Paleta.Texto,
+    tertiaryContainer = lerp(Paleta.Cartao, Paleta.Alerta, 0.35f),
+    onTertiaryContainer = Paleta.Texto,
+    error = Paleta.Alerta,
+    onError = Paleta.Texto,
+    errorContainer = lerp(Paleta.Cartao, Paleta.Alerta, 0.35f),
+    onErrorContainer = Paleta.Texto,
+    background = Paleta.Fundo,
+    onBackground = Paleta.Texto,
+    surface = Paleta.Fundo,
+    onSurface = Paleta.Texto,
+    surfaceVariant = Paleta.Cartao,
+    onSurfaceVariant = Paleta.TextoSecundario,
+    surfaceTint = Color.Transparent,
+    inverseSurface = Paleta.Texto,
+    inverseOnSurface = Paleta.Fundo,
+    outline = Paleta.Grade,
+    outlineVariant = lerp(Paleta.Cartao, Paleta.Grade, 0.5f),
+    scrim = Color.Black,
+    surfaceBright = lerp(Paleta.Cartao, Paleta.Grade, 0.5f),
+    surfaceDim = Paleta.Fundo,
+    surfaceContainerLowest = Paleta.Fundo,
+    surfaceContainerLow = lerp(Paleta.Fundo, Paleta.Cartao, 0.5f),
+    surfaceContainer = Paleta.Cartao,
+    surfaceContainerHigh = Paleta.Cartao,
+    surfaceContainerHighest = lerp(Paleta.Cartao, Paleta.Grade, 0.35f),
 )
 
 @Composable
-fun AvaliacaoPosturalTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun AvaliacaoPosturalTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = Esquema,
         typography = Typography,
-        content = content
+        content = content,
     )
 }

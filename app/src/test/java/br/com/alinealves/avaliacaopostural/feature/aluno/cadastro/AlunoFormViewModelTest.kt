@@ -72,6 +72,8 @@ class AlunoFormViewModelTest {
 
         assertThat(vm.state.value.concluido).isEqualTo(Conclusao.SALVO)
         val salvo = repo.alunos.value.values.single()
+        // Cadastro novo segue para as avaliações do aluno criado.
+        assertThat(vm.state.value.salvoId).isEqualTo(salvo.id)
         assertThat(salvo.alturaCm).isEqualTo(181.5)
         assertThat(salvo.criadoEm).isEqualTo(relogio.agora())
     }

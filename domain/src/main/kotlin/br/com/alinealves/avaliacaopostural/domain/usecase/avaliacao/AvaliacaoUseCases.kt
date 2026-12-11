@@ -14,6 +14,7 @@ import br.com.alinealves.avaliacaopostural.domain.repository.ProtocoloRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import java.time.Instant
 import javax.inject.Inject
 
 /** Versão do texto do termo de consentimento exibido na tela. Incrementar ao mudar o texto. */
@@ -53,6 +54,11 @@ class CriarAvaliacao @Inject constructor(
 
 class ObservarAvaliacoesDoAluno @Inject constructor(private val avaliacoes: AvaliacaoRepository) {
     operator fun invoke(alunoId: Long): Flow<List<ResumoAvaliacao>> = avaliacoes.observarPorAluno(alunoId)
+}
+
+/** Data da avaliação mais recente de cada aluno (para a lista de alunos). */
+class ObservarUltimaAvaliacaoPorAluno @Inject constructor(private val avaliacoes: AvaliacaoRepository) {
+    operator fun invoke(): Flow<Map<Long, Instant>> = avaliacoes.observarUltimaAvaliacaoPorAluno()
 }
 
 /** Um slot do protocolo com a foto escolhida (ou null). */

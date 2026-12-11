@@ -19,11 +19,11 @@ import br.com.alinealves.avaliacaopostural.feature.avaliacao.consentimento.Conse
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.fotos.FotosAvaliacaoRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRoute
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.recorte.RecorteRoute
-import br.com.alinealves.avaliacaopostural.feature.profissional.PerfilProfissionalRoute
+import br.com.alinealves.avaliacaopostural.feature.inicio.InicioRoute
 
 @Composable
 fun AppNavigation() {
-    val backStack = rememberNavBackStack(ListaAlunos)
+    val backStack = rememberNavBackStack(Inicio)
     val voltar: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
 
     NavDisplay(
@@ -35,11 +35,17 @@ fun AppNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
+            entry<Inicio> {
+                InicioRoute(
+                    onNovoAluno = { backStack.add(FormularioAluno()) },
+                    onAbrirAlunos = { backStack.add(ListaAlunos) },
+                )
+            }
             entry<ListaAlunos> {
                 AlunoListRoute(
+                    onVoltar = voltar,
                     onNovoAluno = { backStack.add(FormularioAluno()) },
                     onAbrirAluno = { id -> backStack.add(DetalheAluno(id)) },
-                    onAbrirPerfil = { backStack.add(PerfilProfissional) },
                 )
             }
             entry<DetalheAluno> { rota ->
@@ -56,12 +62,14 @@ fun AppNavigation() {
                 AlunoFormRoute(
                     alunoId = rota.alunoId,
                     onVoltar = voltar,
+                    // Cadastro novo: segue para as avaliações do aluno ("Cadastrar e iniciar avaliação");
+                    // o voltar de lá leva a quem abriu o formulário. Edição: só fecha.
+                    onSalvo = { id ->
+                        if (rota.alunoId == null) backStack.substituirTopo(DetalheAluno(id)) else voltar()
+                    },
                     // Aluno excluído: as telas dele (detalhe, avaliações) deixam de existir.
-                    onExcluido = { backStack.voltarPara(ListaAlunos) },
+                    onExcluido = { backStack.voltarDaExclusao(rota.alunoId) },
                 )
-            }
-            entry<PerfilProfissional> {
-                PerfilProfissionalRoute(onVoltar = voltar)
             }
             entry<NovaAvaliacao> { rota ->
                 ConsentimentoRoute(
@@ -86,7 +94,6 @@ fun AppNavigation() {
                     avaliacaoId = rota.avaliacaoId,
                     onVoltar = voltar,
                     onAbrirFoto = { slot -> backStack.add(PontosFoto(rota.avaliacaoId, slot)) },
-                    onAbrirPerfil = { backStack.add(PerfilProfissional) },
                     onAbrirLaudo = { backStack.add(LaudoAvaliacao(rota.avaliacaoId)) },
                 )
             }
@@ -118,8 +125,11 @@ fun AppNavigation() {
     )
 }
 
-private fun NavBackStack<NavKey>.voltarPara(destino: NavKey) {
-    while (size > 1 && last() != destino) removeAt(lastIndex)
+/** Remove do topo da pilha todas as telas do aluno excluído (formulário, detalhe e o que estiver acima). */
+private fun NavBackStack<NavKey>.voltarDaExclusao(alunoId: Long?) {
+    val detalhe = indexOfFirst { it is DetalheAluno && it.alunoId == alunoId }
+    val ate = if (detalhe >= 1) detalhe else lastIndex
+    while (size > 1 && lastIndex >= ate) removeAt(lastIndex)
 }
 
 private fun NavBackStack<NavKey>.substituirTopo(destino: NavKey) {

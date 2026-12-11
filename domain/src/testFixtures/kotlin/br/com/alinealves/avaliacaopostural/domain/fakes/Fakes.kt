@@ -114,6 +114,9 @@ class FakeAvaliacaoRepository(iniciais: List<Avaliacao> = emptyList()) : Avaliac
                 .map { a -> ResumoAvaliacao(a, fs.keys.count { it.first == a.id }) }
         }
 
+    override fun observarUltimaAvaliacaoPorAluno(): Flow<Map<Long, Instant>> =
+        avaliacoes.map { avs -> avs.values.groupBy { it.alunoId }.mapValues { (_, l) -> l.maxOf { it.data } } }
+
     override fun observar(id: Long): Flow<Avaliacao?> = avaliacoes.map { it[id] }
 
     override suspend fun buscar(id: Long): Avaliacao? = avaliacoes.value[id]

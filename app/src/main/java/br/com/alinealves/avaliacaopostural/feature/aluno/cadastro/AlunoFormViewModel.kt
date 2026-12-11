@@ -39,6 +39,8 @@ data class AlunoFormUiState(
     val confirmandoExclusao: Boolean = false,
     /** Preenchido depois de salvar ou excluir: a tela deve fechar. */
     val concluido: Conclusao? = null,
+    /** Id do aluno gravado (com [Conclusao.SALVO]); num cadastro novo, é o id recém-criado. */
+    val salvoId: Long? = null,
 ) {
     val ocupado: Boolean get() = carregando || salvando
 }
@@ -109,7 +111,8 @@ class AlunoFormViewModel @AssistedInject constructor(
         viewModelScope.launch {
             val input = AlunoInput(s.nome, s.dataNascimento, s.sexo, s.alturaCm, s.pesoKg, s.lateralidade, s.observacoes)
             when (val r = salvarAluno(alunoId, input)) {
-                is SalvarAluno.Resultado.Sucesso -> _state.update { it.copy(salvando = false, concluido = Conclusao.SALVO) }
+                is SalvarAluno.Resultado.Sucesso ->
+                    _state.update { it.copy(salvando = false, concluido = Conclusao.SALVO, salvoId = r.id) }
                 is SalvarAluno.Resultado.Invalido -> _state.update { it.copy(salvando = false, erros = r.erros) }
                 SalvarAluno.Resultado.NaoEncontrado -> _state.update { it.copy(salvando = false, naoEncontrado = true) }
             }

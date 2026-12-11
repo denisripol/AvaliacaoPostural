@@ -60,6 +60,7 @@ import br.com.alinealves.avaliacaopostural.domain.usecase.conclusao.RevisaoAvali
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.SeloClassificacao
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.nomeMedida
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.achados.pontosAConfirmar
+import br.com.alinealves.avaliacaopostural.feature.profissional.PerfilProfissionalSheet
 import br.com.alinealves.avaliacaopostural.ui.components.Textos
 
 @Composable
@@ -67,7 +68,6 @@ fun ConclusaoRoute(
     avaliacaoId: Long,
     onVoltar: () -> Unit,
     onAbrirFoto: (slot: Int) -> Unit,
-    onAbrirPerfil: () -> Unit,
     onAbrirLaudo: () -> Unit,
     viewModel: ConclusaoViewModel = hiltViewModel<ConclusaoViewModel, ConclusaoViewModel.Factory>(
         key = "conclusao-$avaliacaoId",
@@ -75,7 +75,12 @@ fun ConclusaoRoute(
     ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ConclusaoScreen(state, viewModel, onVoltar, onAbrirFoto, onAbrirPerfil, onAbrirLaudo)
+    // Sem perfil, a aprovação fica pendente: o perfil é preenchido aqui mesmo, no painel de baixo.
+    var perfilAberto by rememberSaveable { mutableStateOf(false) }
+    ConclusaoScreen(state, viewModel, onVoltar, onAbrirFoto, { perfilAberto = true }, onAbrirLaudo)
+    if (perfilAberto) {
+        PerfilProfissionalSheet(onFechar = { perfilAberto = false })
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

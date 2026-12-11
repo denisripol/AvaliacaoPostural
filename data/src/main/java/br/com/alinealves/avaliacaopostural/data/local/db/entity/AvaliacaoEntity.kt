@@ -97,4 +97,11 @@ data class PontoAnatomicoEntity(
 data class AvaliacaoComTotalFotos(
     @Embedded val avaliacao: AvaliacaoEntity,
     @ColumnInfo(name = "total_fotos") val totalFotos: Int,
+    @ColumnInfo(name = "total_achados") val totalAchados: Int,
+)
+
+/** Linha de [br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao.observarUltimaPorAluno]. */
+data class UltimaAvaliacaoAluno(
+    @ColumnInfo(name = "aluno_id") val alunoId: Long,
+    val ultima: Instant,
 )

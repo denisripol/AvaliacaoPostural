@@ -33,7 +33,8 @@ detecta pontos anatômicos no aparelho, mede desvios, classifica por regras e ge
 ## Decisões do cliente (2026-12-01)
 - Sexo: apenas Masculino/Feminino. Lateralidade: Destro/Canhoto/Ambidestro.
 - Obrigatórios no aluno: nome, nascimento, sexo, **altura e peso** (serão usados para sugerir treino no futuro), lateralidade.
-- Profissional: **um por aparelho**, campos "Nome" e "Número de registro" (genérico: pode ser qualquer profissional da saúde).
+- Profissional: **um por aparelho**, campos "Nome" e "Número de registro" (rótulo "Conselho e registro"; genérico: pode ser
+  qualquer profissional da saúde). Telefone/e-mail do mockup ficou de fora (2026-12-11).
 - Criptografia: banco com SQLCipher; fotos (Etapa 2) com Tink + Keystore (Jetpack Security está deprecated).
 - Faixas clínicas do `regras_v1.json` e slots 6–8 do protocolo: definidos pelo profissional.
 - Adiados: bloqueio por PIN/biometria. Nome do app: **DOXA POSTURE** (2026-12-10, `app_name`).
@@ -207,11 +208,24 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
   por vista + tabela.
 
 ## Visual
+- Referência: `docs/novo_layout.png` (4 telas). Tema escuro FIXO (sem cor dinâmica nem tema claro): cores em
+  `ui/theme/Color.kt` (`Paleta`: fundo #0E3A47, cartão #14495A, grade #2C6670, destaque #BFE6E3, alerta #E2674F,
+  texto #E8F4F3, secundário #9DC3C4); `values/colors.xml` repete o fundo para a janela (sem clarão ao abrir).
+- Navegação: `Inicio` (raiz) → `ListaAlunos` → `DetalheAluno`. "Novo aluno" grava e segue para o detalhe do aluno
+  criado (substitui o formulário na pilha). Excluir aluno tira da pilha o detalhe dele e o que estiver acima.
+- Perfil profissional: só em painel de baixo (`PerfilProfissionalSheet`), aberto pelo ícone da tela inicial (ponto
+  laranja = sem perfil) e pela pendência SEM_PROFISSIONAL da conclusão. Não há mais rota nem banner de perfil.
+  O VM vive com a tela que mostra o painel; `recarregar()` ao fechar descarta edições e o "concluído".
+- `Modifier.fundoSimetrografo(comFigura)` (ui/components): estático, grade alinhada ao centro; `comFigura = true` só na
+  tela inicial (prumo tracejado + pontos); nas demais telas de cadastro só a grade discreta. Nada nas telas de foto/medida.
+- Componentes em `ui/components/Cartoes.kt`: `Cartao`, `BotaoPrincipalGrande`, `CartaoNavegacao`, `SeloStatus`.
+- Lista de alunos mostra a data da última avaliação (`ObservarUltimaAvaliacaoPorAluno`, consulta MAX(data));
+  histórico mostra "N fotos · N achados" nas aprovadas (`ResumoAvaliacao.totalAchados`, itens ACEITO/EDITADO sem
+  observações). Consultas novas, sem mudança de schema.
+- Cores do simetrógrafo nas fotos e no PDF (pontos laranja = IA, verde = profissional) NÃO seguem a paleta nova (decisão
+  de 2026-12-11, para não mudar a legenda do laudo).
 - Ícone: logo DOXA (prata + X dourado) sobre fundo preto. Adaptive icon em `mipmap-anydpi` com PNGs por densidade
   (`ic_launcher_foreground`, `ic_launcher_monochrome` p/ ícone temático) e `ic_launcher-playstore.png` (512 px) em `app/src/main`.
-- `Modifier.fundoCorpoGirando()` (ui/components): corpo 3D de braços abertos girando (12 s por volta) sobre grade + prumo, desenhado
-  em código no drawBehind (sem recomposição; parado se animações do sistema estiverem desligadas). Usado só nas telas de
-  cadastro: lista de alunos, formulário, detalhe do aluno e perfil do profissional. Não usar nas telas de foto/medida.
 
 ## Estado atual
 - Etapa 1 concluída (2026-12-01): módulos, Hilt, Room+SQLCipher, Navigation 3, lista/cadastro/edição/exclusão de alunos, perfil do profissional.
@@ -226,6 +240,7 @@ Fora do escopo do MVP: backend, login, LLM, câmera guiada, vídeo, app do aluno
 - Etapa 7 concluída (2026-12-01): revisão item a item, observações, texto por template, aprovação com registro.
 - Etapa 8 concluída (2026-12-01): laudo em PDF (só aprovada, rosto borrado opcional, capturas), histórico e comparação.
   MVP completo segundo a seção 11.
+- Novo layout (2026-12-11): tema escuro fixo, tela inicial, perfil em painel de baixo (ver "Visual"). Não conferido em aparelho.
 - Ainda não validado em aparelho real (Etapas 2–8): o usuário não reportou testes no dispositivo. O PDF nunca foi
   aberto num visualizador real (tamanho do arquivo, aparência e borrar rosto precisam de conferência).
 - Pendência com o cliente: preencher faixas e fontes do regras_v1.json; validar convenções de sinal das medidas;

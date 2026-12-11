@@ -33,15 +33,23 @@ class PerfilProfissionalViewModel @Inject constructor(
     val state: StateFlow<PerfilProfissionalUiState> = _state.asStateFlow()
 
     init {
+        recarregar()
+    }
+
+    /**
+     * Volta aos dados gravados e limpa erros e o "concluído" (este já na chamada, sem esperar o banco).
+     * Chamado ao fechar o painel: o ViewModel vive enquanto a tela que mostra o painel existir, então edições
+     * descartadas não podem reaparecer na próxima abertura.
+     */
+    fun recarregar() {
+        _state.value = PerfilProfissionalUiState()
         viewModelScope.launch {
             val atual = observarProfissional().first()
-            _state.update {
-                it.copy(
-                    carregando = false,
-                    nome = atual?.nome.orEmpty(),
-                    numeroRegistro = atual?.numeroRegistro.orEmpty(),
-                )
-            }
+            _state.value = PerfilProfissionalUiState(
+                carregando = false,
+                nome = atual?.nome.orEmpty(),
+                numeroRegistro = atual?.numeroRegistro.orEmpty(),
+            )
         }
     }
 

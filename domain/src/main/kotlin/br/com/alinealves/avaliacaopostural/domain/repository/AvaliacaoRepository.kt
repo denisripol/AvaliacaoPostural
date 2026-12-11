@@ -5,10 +5,14 @@ import br.com.alinealves.avaliacaopostural.domain.model.FotoAvaliacao
 import br.com.alinealves.avaliacaopostural.domain.model.PontoAnatomico
 import br.com.alinealves.avaliacaopostural.domain.model.ResumoAvaliacao
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
 interface AvaliacaoRepository {
     /** Mais recentes primeiro. */
     fun observarPorAluno(alunoId: Long): Flow<List<ResumoAvaliacao>>
+
+    /** Data da avaliação mais recente de cada aluno (chave = alunoId); alunos sem avaliação ficam de fora. */
+    fun observarUltimaAvaliacaoPorAluno(): Flow<Map<Long, Instant>>
 
     fun observar(id: Long): Flow<Avaliacao?>
 

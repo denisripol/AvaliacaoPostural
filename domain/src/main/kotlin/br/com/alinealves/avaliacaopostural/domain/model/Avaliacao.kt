@@ -34,10 +34,16 @@ data class Avaliacao(
     val editavel: Boolean get() = status != StatusAvaliacao.APROVADA
 }
 
-/** Avaliação com a contagem de fotos, para listas. */
+/**
+ * Avaliação com a contagem de fotos, para listas.
+ *
+ * [totalAchados] = itens da conclusão aceitos ou editados (achados de regra e padrões; observações
+ * livres não contam). Só é definitivo depois da aprovação.
+ */
 data class ResumoAvaliacao(
     val avaliacao: Avaliacao,
     val totalFotos: Int,
+    val totalAchados: Int = 0,
 )
 
 /**

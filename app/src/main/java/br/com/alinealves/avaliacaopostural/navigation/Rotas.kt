@@ -6,6 +6,10 @@ import kotlinx.serialization.Serializable
 /** Destinos do app (Navigation 3). Serializáveis para sobreviver à recriação do processo. */
 sealed interface Rota : NavKey
 
+/** Tela inicial (raiz): "Novo aluno", "Alunos cadastrados" e o perfil em painel de baixo. */
+@Serializable
+data object Inicio : Rota
+
 @Serializable
 data object ListaAlunos : Rota
 
@@ -15,9 +19,6 @@ data class DetalheAluno(val alunoId: Long) : Rota
 /** @param alunoId null = novo aluno. */
 @Serializable
 data class FormularioAluno(val alunoId: Long? = null) : Rota
-
-@Serializable
-data object PerfilProfissional : Rota
 
 /** Termo de consentimento: obrigatório antes de criar a avaliação e carregar fotos. */
 @Serializable

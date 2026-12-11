@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.AvaliacaoPostural" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Tema escuro fixo: o fundo da janela já é o azul-petróleo do app (sem clarão branco ao abrir). -->
+    <style name="Theme.AvaliacaoPostural" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fundo</item>
+    </style>
 </resources>

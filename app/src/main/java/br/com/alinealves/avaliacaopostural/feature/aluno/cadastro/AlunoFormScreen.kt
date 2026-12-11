@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
-import br.com.alinealves.avaliacaopostural.ui.components.fundoCorpoGirando
+import br.com.alinealves.avaliacaopostural.ui.components.fundoSimetrografo
 import br.com.alinealves.avaliacaopostural.domain.model.Lateralidade
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.usecase.aluno.CampoAluno
@@ -68,6 +68,8 @@ import java.time.ZoneOffset
 fun AlunoFormRoute(
     alunoId: Long?,
     onVoltar: () -> Unit,
+    /** Depois de gravar, com o id do aluno (num cadastro novo, o recém-criado). */
+    onSalvo: (alunoId: Long) -> Unit,
     onExcluido: () -> Unit,
     viewModel: AlunoFormViewModel = hiltViewModel<AlunoFormViewModel, AlunoFormViewModel.Factory>(
         creationCallback = { it.create(alunoId) },
@@ -77,7 +79,7 @@ fun AlunoFormRoute(
 
     LaunchedEffect(state.concluido) {
         when (state.concluido) {
-            Conclusao.SALVO -> onVoltar()
+            Conclusao.SALVO -> state.salvoId?.let(onSalvo) ?: onVoltar()
             Conclusao.EXCLUIDO -> onExcluido()
             null -> Unit
         }
@@ -145,7 +147,7 @@ fun AlunoFormScreen(state: AlunoFormUiState, hoje: LocalDate, acoes: AlunoFormAc
         Box(
             Modifier
                 .fillMaxSize()
-                .fundoCorpoGirando()
+                .fundoSimetrografo()
                 .padding(padding)
         ) {
             when {

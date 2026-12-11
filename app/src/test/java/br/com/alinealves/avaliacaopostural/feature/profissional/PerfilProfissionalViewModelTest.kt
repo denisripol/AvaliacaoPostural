@@ -47,4 +47,24 @@ class PerfilProfissionalViewModelTest {
         assertThat(vm.state.value.concluido).isTrue()
         assertThat(repo.atual.value).isEqualTo(Profissional("Paula Reis", "CREFITO 12345-F"))
     }
+
+    @Test
+    fun `recarregar descarta edicao e libera nova gravacao`() = runTest {
+        val repo = FakeProfissionalRepository(Profissional("Paula", "CREF 1"))
+        val vm = viewModel(repo)
+        vm.onNome("Rascunho não salvo")
+        vm.recarregar()
+        assertThat(vm.state.value.nome).isEqualTo("Paula")
+
+        vm.onRegistro("CREF 2")
+        vm.salvar()
+        assertThat(vm.state.value.concluido).isTrue()
+        // Painel fechado e reaberto: começa do gravado e pode salvar de novo.
+        vm.recarregar()
+        assertThat(vm.state.value.concluido).isFalse()
+        assertThat(vm.state.value.numeroRegistro).isEqualTo("CREF 2")
+        vm.onNome("Paula Reis")
+        vm.salvar()
+        assertThat(repo.atual.value).isEqualTo(Profissional("Paula Reis", "CREF 2"))
+    }
 }

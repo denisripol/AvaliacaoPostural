@@ -13,6 +13,7 @@ import br.com.alinealves.avaliacaopostural.domain.repository.AvaliacaoRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import java.time.Instant
 import javax.inject.Inject
 
 class AvaliacaoRepositoryImpl @Inject constructor(
@@ -21,8 +22,11 @@ class AvaliacaoRepositoryImpl @Inject constructor(
 
     override fun observarPorAluno(alunoId: Long): Flow<List<ResumoAvaliacao>> =
         dao.observarPorAluno(alunoId).map { lista ->
-            lista.map { ResumoAvaliacao(it.avaliacao.paraDominio(), it.totalFotos) }
+            lista.map { ResumoAvaliacao(it.avaliacao.paraDominio(), it.totalFotos, it.totalAchados) }
         }
+
+    override fun observarUltimaAvaliacaoPorAluno(): Flow<Map<Long, Instant>> =
+        dao.observarUltimaPorAluno().map { l -> l.associate { it.alunoId to it.ultima } }.distinctUntilChanged()
 
     override fun observar(id: Long): Flow<Avaliacao?> =
         dao.observar(id).map { it?.paraDominio() }.distinctUntilChanged()

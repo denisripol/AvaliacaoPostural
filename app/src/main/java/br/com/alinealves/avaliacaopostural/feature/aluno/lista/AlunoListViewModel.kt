@@ -6,13 +6,14 @@ import br.com.alinealves.avaliacaopostural.domain.common.Relogio
 import br.com.alinealves.avaliacaopostural.domain.model.Aluno
 import br.com.alinealves.avaliacaopostural.domain.model.Sexo
 import br.com.alinealves.avaliacaopostural.domain.usecase.aluno.ObservarAlunos
-import br.com.alinealves.avaliacaopostural.domain.usecase.profissional.ObservarProfissional
+import br.com.alinealves.avaliacaopostural.domain.usecase.avaliacao.ObservarUltimaAvaliacaoPorAluno
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import java.time.Instant
 import javax.inject.Inject
 
 data class AlunoItemUi(
@@ -22,6 +23,8 @@ data class AlunoItemUi(
     val sexo: Sexo,
     val alturaCm: Double,
     val pesoKg: Double,
+    /** null = aluno sem avaliações. */
+    val ultimaAvaliacao: Instant? = null,
 )
 
 data class AlunoListUiState(
@@ -30,13 +33,12 @@ data class AlunoListUiState(
     val alunos: List<AlunoItemUi> = emptyList(),
     /** false quando ainda não há nenhum aluno (independe da busca). */
     val temAlunos: Boolean = false,
-    val perfilConfigurado: Boolean = true,
 )
 
 @HiltViewModel
 class AlunoListViewModel @Inject constructor(
     observarAlunos: ObservarAlunos,
-    observarProfissional: ObservarProfissional,
+    observarUltimaAvaliacao: ObservarUltimaAvaliacaoPorAluno,
     private val relogio: Relogio,
 ) : ViewModel() {
 
@@ -47,15 +49,14 @@ class AlunoListViewModel @Inject constructor(
 
     val uiState: StateFlow<AlunoListUiState> = combine(
         observarAlunos(),
-        observarProfissional(),
+        observarUltimaAvaliacao(),
         busca,
-    ) { todos, profissional, termo ->
+    ) { todos, ultimas, termo ->
         AlunoListUiState(
             carregando = false,
             busca = termo,
-            alunos = ObservarAlunos.filtrar(todos, termo).map { it.paraItem() },
+            alunos = ObservarAlunos.filtrar(todos, termo).map { it.paraItem(ultimas[it.id]) },
             temAlunos = todos.isNotEmpty(),
-            perfilConfigurado = profissional != null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlunoListUiState())
 
@@ -63,12 +64,13 @@ class AlunoListViewModel @Inject constructor(
         _busca.value = texto
     }
 
-    private fun Aluno.paraItem() = AlunoItemUi(
+    private fun Aluno.paraItem(ultima: Instant?) = AlunoItemUi(
         id = id,
         nome = nome,
         idade = idadeEm(relogio.hoje()),
         sexo = sexo,
         alturaCm = alturaCm,
         pesoKg = pesoKg,
+        ultimaAvaliacao = ultima,
     )
 }

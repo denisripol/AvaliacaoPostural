@@ -9,6 +9,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoComTota
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.AvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.FotoAvaliacaoEntity
 import br.com.alinealves.avaliacaopostural.data.local.db.entity.PontoAnatomicoEntity
+import br.com.alinealves.avaliacaopostural.data.local.db.entity.UltimaAvaliacaoAluno
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -16,13 +17,19 @@ interface AvaliacaoDao {
 
     @Query(
         """
-        SELECT a.*, (SELECT COUNT(*) FROM foto_avaliacao f WHERE f.avaliacao_id = a.id) AS total_fotos
+        SELECT a.*,
+            (SELECT COUNT(*) FROM foto_avaliacao f WHERE f.avaliacao_id = a.id) AS total_fotos,
+            (SELECT COUNT(*) FROM achado c WHERE c.avaliacao_id = a.id
+                AND c.status IN ('ACEITO', 'EDITADO') AND c.tipo != 'OBSERVACAO') AS total_achados
         FROM avaliacao a
         WHERE a.aluno_id = :alunoId
         ORDER BY a.data DESC
         """
     )
     fun observarPorAluno(alunoId: Long): Flow<List<AvaliacaoComTotalFotos>>
+
+    @Query("SELECT aluno_id, MAX(data) AS ultima FROM avaliacao GROUP BY aluno_id")
+    fun observarUltimaPorAluno(): Flow<List<UltimaAvaliacaoAluno>>
 
     @Query("SELECT * FROM avaliacao WHERE id = :id")
     fun observar(id: Long): Flow<AvaliacaoEntity?>

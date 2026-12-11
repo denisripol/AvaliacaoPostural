@@ -10,22 +10,36 @@
     <string name="acao_limpar">Limpar</string>
     <string name="campo_obrigatorio_legenda">* campos obrigatórios</string>
 
+    <!-- Tela inicial -->
+    <string name="inicio_subtitulo">Avaliação postural</string>
+    <string name="inicio_ola">Olá, %1$s</string>
+    <string name="inicio_ola_sem_nome">Olá, profissional</string>
+    <string name="inicio_perfil">Perfil profissional</string>
+    <string name="inicio_perfil_incompleto">Perfil profissional (incompleto)</string>
+    <string name="inicio_novo_aluno_apoio">Cadastrar e iniciar avaliação</string>
+    <string name="inicio_alunos">Alunos cadastrados</string>
+    <string name="inicio_sem_alunos">Nenhum aluno ainda</string>
+    <plurals name="inicio_total_alunos">
+        <item quantity="one">%d aluno</item>
+        <item quantity="many">%d alunos</item>
+        <item quantity="other">%d alunos</item>
+    </plurals>
+
     <!-- Lista de alunos -->
     <string name="alunos_titulo">Alunos</string>
     <string name="alunos_novo">Novo aluno</string>
     <string name="alunos_buscar">Buscar por nome</string>
     <string name="alunos_vazio_titulo">Nenhum aluno cadastrado</string>
-    <string name="alunos_vazio_texto">Toque em \"Novo aluno\" para cadastrar o primeiro.</string>
+    <string name="alunos_vazio_texto">Toque em + para cadastrar o primeiro.</string>
     <string name="alunos_busca_vazia">Nenhum aluno encontrado para \"%1$s\".</string>
-    <string name="alunos_perfil">Perfil do profissional</string>
-    <string name="alunos_perfil_pendente_titulo">Configure seu perfil profissional</string>
-    <string name="alunos_perfil_pendente_texto">Nome e número de registro aparecem nos laudos.</string>
     <plurals name="alunos_idade">
         <item quantity="one">%d ano</item>
         <item quantity="many">%d anos</item>
         <item quantity="other">%d anos</item>
     </plurals>
     <string name="alunos_item_detalhe">%1$s · %2$s · %3$s cm · %4$s kg</string>
+    <string name="alunos_ultima_avaliacao">Última avaliação: %1$s</string>
+    <string name="alunos_sem_avaliacoes">Sem avaliações</string>
 
     <!-- Cadastro de aluno -->
     <string name="aluno_form_novo">Novo aluno</string>
@@ -47,6 +61,8 @@
 
     <string name="sexo_masculino">Masculino</string>
     <string name="sexo_feminino">Feminino</string>
+    <string name="sexo_masculino_abrev">M</string>
+    <string name="sexo_feminino_abrev">F</string>
     <string name="lateralidade_destro">Destro</string>
     <string name="lateralidade_canhoto">Canhoto</string>
     <string name="lateralidade_ambidestro">Ambidestro</string>
@@ -65,11 +81,20 @@
     <!-- Detalhe do aluno -->
     <string name="aluno_detalhe_editar">Editar dados do aluno</string>
     <string name="aluno_detalhe_dados">%1$s · %2$s · %3$s cm · %4$s kg · %5$s</string>
-    <string name="aluno_detalhe_nascimento">Nascimento: %1$s</string>
-    <string name="aluno_detalhe_avaliacoes">Avaliações</string>
+    <string name="aluno_detalhe_historico">Histórico</string>
     <string name="aluno_detalhe_sem_avaliacoes">Nenhuma avaliação ainda. Toque em \"Nova avaliação\" para começar.</string>
     <string name="aluno_detalhe_nova_avaliacao">Nova avaliação</string>
     <string name="avaliacao_item_fotos" tools:ignore="PluralsCandidate">%1$d de %2$d fotos</string>
+    <plurals name="avaliacao_item_fotos_total">
+        <item quantity="one">%d foto</item>
+        <item quantity="many">%d fotos</item>
+        <item quantity="other">%d fotos</item>
+    </plurals>
+    <plurals name="avaliacao_item_achados">
+        <item quantity="one">%d achado</item>
+        <item quantity="many">%d achados</item>
+        <item quantity="other">%d achados</item>
+    </plurals>
 
     <string name="status_rascunho">Rascunho</string>
     <string name="status_em_revisao">Em revisão</string>
@@ -286,10 +311,10 @@
     <string name="vista_outra">Outra</string>
 
     <!-- Perfil do profissional -->
-    <string name="perfil_titulo">Perfil do profissional</string>
-    <string name="perfil_explicacao">Estes dados identificam o responsável pela revisão e aprovação de cada avaliação e aparecem no laudo em PDF.</string>
+    <string name="perfil_titulo">Perfil profissional</string>
+    <string name="perfil_explicacao">Aparece na capa e na assinatura de todos os laudos.</string>
     <string name="perfil_nome">Nome completo *</string>
-    <string name="perfil_registro">Número de registro *</string>
+    <string name="perfil_registro">Conselho e registro *</string>
     <string name="perfil_registro_apoio">Ex.: CREF 012345-G/SP, CREFITO 12345-F</string>
 
     <!-- Medidas e achados (Etapa 6) -->
