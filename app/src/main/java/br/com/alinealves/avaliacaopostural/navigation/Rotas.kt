@@ -6,7 +6,11 @@ import kotlinx.serialization.Serializable
 /** Destinos do app (Navigation 3). Serializáveis para sobreviver à recriação do processo. */
 sealed interface Rota : NavKey
 
-/** Abertura (raiz): logo, saudação e "Iniciar avaliação". */
+/** Cadastro do profissional no 1º acesso (sem perfil gravado). Sai da pilha ao concluir. */
+@Serializable
+data object CadastroProfissional : Rota
+
+/** Abertura em 2 páginas (boas-vindas e "Iniciar avaliação"). */
 @Serializable
 data object Abertura : Rota
 

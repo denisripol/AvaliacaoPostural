@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Igual a Paleta.Fundo (ui/theme/Color.kt). -->
-    <color name="fundo">#FF0E3A47</color>
+    <!-- Fundo da janela, igual a Paleta.BgMid: a primeira tela (cadastro/abertura) abre sem clarão. -->
+    <color name="fundo">#FF031A20</color>
 </resources>

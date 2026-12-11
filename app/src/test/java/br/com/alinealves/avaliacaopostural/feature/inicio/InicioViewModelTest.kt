@@ -30,19 +30,22 @@ class InicioViewModelTest {
             assertThat(s.carregando).isFalse()
             assertThat(s.totalAlunos).isEqualTo(2)
             assertThat(s.perfilCompleto).isFalse()
-            assertThat(s.primeiroNome).isNull()
+            assertThat(s.nomeSaudacao).isNull()
         }
     }
 
     @Test
-    fun `perfil salvo remove o aviso e usa o primeiro nome`() = runTest {
+    fun `perfil salvo remove o aviso e usa o nome da saudacao`() = runTest {
         val vm = viewModel()
         vm.state.test {
             expectMostRecentItem()
-            profissional.salvar(Profissional("  Paula Reis Costa", "CREFITO 1"))
+            profissional.salvar(Profissional("Paula Reis Costa", "1", apelido = "Paulinha"))
             val s = expectMostRecentItem()
             assertThat(s.perfilCompleto).isTrue()
-            assertThat(s.primeiroNome).isEqualTo("Paula")
+            assertThat(s.nomeSaudacao).isEqualTo("Paulinha")
+            // Perfil antigo (antes do apelido): usa o primeiro nome.
+            profissional.salvar(Profissional("  Paula Reis Costa", "CREFITO 1"))
+            assertThat(expectMostRecentItem().nomeSaudacao).isEqualTo("Paula")
         }
     }
 

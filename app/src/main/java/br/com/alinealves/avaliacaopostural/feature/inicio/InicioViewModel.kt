@@ -15,8 +15,8 @@ import javax.inject.Inject
 data class InicioUiState(
     val carregando: Boolean = true,
     val totalAlunos: Int = 0,
-    /** Primeiro nome do profissional, para a saudação; null sem perfil. */
-    val primeiroNome: String? = null,
+    /** Nome da saudação ("Como prefere ser chamado(a)"); null sem perfil. */
+    val nomeSaudacao: String? = null,
     /** false = mostrar o ponto dourado no ícone de perfil. Começa true para não piscar o aviso ao abrir. */
     val perfilCompleto: Boolean = true,
 )
@@ -31,7 +31,7 @@ class InicioViewModel @Inject constructor(
         InicioUiState(
             carregando = false,
             totalAlunos = alunos.size,
-            primeiroNome = profissional?.nome?.trim()?.substringBefore(' ')?.takeIf { it.isNotEmpty() },
+            nomeSaudacao = profissional?.nomeSaudacao?.takeIf { it.isNotBlank() },
             // SalvarProfissional só grava com nome e registro preenchidos.
             perfilCompleto = profissional != null,
         )

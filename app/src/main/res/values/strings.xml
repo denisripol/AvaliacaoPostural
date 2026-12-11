@@ -13,16 +13,35 @@
     <!-- Abertura -->
     <string name="abertura_logo_doxa" translatable="false">DOXA</string>
     <string name="abertura_logo_posture" translatable="false">POSTURE</string>
-    <string name="abertura_boas_vindas">Seja bem-vindo à nossa plataforma de avaliação postural.</string>
-    <string name="abertura_iniciar">Iniciar avaliação</string>
-    <string name="abertura_rodape_1">Excelência e qualidade em cada avaliação,</string>
-    <string name="abertura_rodape_2">para resultados ainda melhores.</string>
+    <string name="abertura_ola">Olá, %1$s</string>
+    <string name="abertura_ola_nome">%1$s!</string>
+    <string name="abertura_ola_sem_nome">profissional</string>
+    <string name="abertura_bem_vindo">Seja bem-vindo(a) à %1$s.</string>
+    <string name="abertura_bem_vindo_destaque" translatable="false">DOXA POSTURE</string>
+    <string name="abertura_plataforma">Uma plataforma inteligente desenvolvida para transformar a avaliação postural em uma experiência de %1$s</string>
+    <string name="abertura_plataforma_destaque">precisão, tecnologia e excelência.</string>
+    <string name="abertura_compromisso">Nosso compromisso é oferecer ferramentas que elevam a qualidade das suas análises e contribuem para %1$s</string>
+    <string name="abertura_compromisso_destaque">resultados cada vez mais precisos.</string>
+    <string name="abertura_frase_1">Tecnologia em cada análise.</string>
+    <string name="abertura_frase_2">Precisão em cada detalhe.</string>
+    <string name="abertura_frase_3">Excelência em cada resultado.</string>
+    <string name="abertura_iniciar">INICIAR AVALIAÇÃO</string>
+    <plurals name="abertura_pagina">
+        <item quantity="one">Página %1$d de %2$d</item>
+        <item quantity="many">Página %1$d de %2$d</item>
+        <item quantity="other">Página %1$d de %2$d</item>
+    </plurals>
+
+    <!-- Cadastro do profissional (1º acesso) -->
+    <string name="cadastro_titulo">Vamos %1$s</string>
+    <string name="cadastro_titulo_destaque">começar!</string>
+    <string name="cadastro_apoio">Cadastre seus dados profissionais.\nEles aparecem na saudação e nos laudos.</string>
+    <string name="cadastro_alterar_depois">Você pode alterar esses dados depois pelo ícone de perfil.</string>
+    <string name="cadastro_concluir">CONCLUIR CADASTRO</string>
 
     <!-- Avaliações (antiga tela inicial) -->
     <string name="avaliacoes_titulo">Avaliações</string>
     <string name="avaliacoes_apoio">Cadastre um aluno novo ou escolha um aluno já cadastrado para ver e criar avaliações.</string>
-    <string name="inicio_ola">Olá, %1$s</string>
-    <string name="inicio_ola_sem_nome">Olá, profissional</string>
     <string name="inicio_perfil">Perfil profissional</string>
     <string name="inicio_perfil_incompleto">Perfil profissional (incompleto)</string>
     <string name="inicio_novo_aluno_apoio">Cadastrar e iniciar avaliação</string>
@@ -322,9 +341,20 @@
     <!-- Perfil do profissional -->
     <string name="perfil_titulo">Perfil profissional</string>
     <string name="perfil_explicacao">Aparece na capa e na assinatura de todos os laudos.</string>
-    <string name="perfil_nome">Nome completo *</string>
-    <string name="perfil_registro">Conselho e registro *</string>
-    <string name="perfil_registro_apoio">Ex.: CREF 012345-G/SP, CREFITO 12345-F</string>
+    <string name="perfil_nome">Nome completo</string>
+    <string name="perfil_apelido">Como prefere ser chamado(a)</string>
+    <string name="perfil_profissao">Profissão</string>
+    <string name="perfil_profissao_outra_dica">Qual é a sua profissão?</string>
+    <string name="perfil_registro">Conselho e registro</string>
+    <string name="perfil_conselho">Conselho</string>
+    <string name="perfil_conselho_outro_dica">Sigla do conselho (ex.: CRM)</string>
+    <string name="perfil_registro_dica" translatable="false">000000-G/MT</string>
+    <string name="perfil_contato">E-mail ou telefone (opcional)</string>
+    <string name="perfil_contato_dica" translatable="false">contato@email.com</string>
+    <string name="profissao_educador_fisico">Educador(a) físico(a)</string>
+    <string name="profissao_fisioterapeuta">Fisioterapeuta</string>
+    <string name="profissao_outra">Outra</string>
+    <string name="conselho_outro">Outro</string>
 
     <!-- Medidas e achados (Etapa 6) -->
     <string name="achados_abrir">Medidas e achados</string>

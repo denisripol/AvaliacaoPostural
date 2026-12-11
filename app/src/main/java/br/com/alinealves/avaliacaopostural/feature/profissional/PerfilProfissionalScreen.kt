@@ -8,15 +8,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -27,22 +24,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.alinealves.avaliacaopostural.R
-import br.com.alinealves.avaliacaopostural.domain.usecase.profissional.CampoProfissional
+import br.com.alinealves.avaliacaopostural.domain.model.Conselho
+import br.com.alinealves.avaliacaopostural.domain.model.Profissao
+import br.com.alinealves.avaliacaopostural.domain.usecase.profissional.ProfissionalInput
 import br.com.alinealves.avaliacaopostural.ui.components.FormaCartao
 import br.com.alinealves.avaliacaopostural.ui.theme.AvaliacaoPosturalTheme
 import br.com.alinealves.avaliacaopostural.ui.theme.Paleta
 import kotlinx.coroutines.launch
 
 /**
- * Perfil do profissional em painel de baixo (bottom sheet). Mostrar só enquanto deve estar aberto:
- * fecha sozinho ao salvar (anima e chama [onFechar]) ou quando o usuário arrasta/toca fora.
+ * Perfil do profissional em painel de baixo (bottom sheet), com os mesmos campos do cadastro. Mostrar só enquanto
+ * deve estar aberto: fecha sozinho ao salvar (anima e chama [onFechar]) ou quando o usuário arrasta/toca fora.
  *
  * O ViewModel pertence à tela que mostra o painel e sobrevive a ele: ao fechar, [PerfilProfissionalViewModel.recarregar]
  * descarta edições não salvas e o "concluído", para a próxima abertura começar dos dados gravados.
@@ -68,23 +65,17 @@ fun PerfilProfissionalSheet(
     ModalBottomSheet(
         onDismissRequest = fechar,
         sheetState = sheetState,
-        containerColor = Paleta.Cartao,
+        containerColor = Paleta.BgTop,
         contentColor = Paleta.Texto,
     ) {
-        PerfilProfissionalConteudo(
-            state = state,
-            onNome = viewModel::onNome,
-            onRegistro = viewModel::onRegistro,
-            onSalvar = viewModel::salvar,
-        )
+        PerfilProfissionalConteudo(state = state, acoes = viewModel.acoes(), onSalvar = viewModel::salvar)
     }
 }
 
 @Composable
 fun PerfilProfissionalConteudo(
     state: PerfilProfissionalUiState,
-    onNome: (String) -> Unit,
-    onRegistro: (String) -> Unit,
+    acoes: AcoesPerfil,
     onSalvar: () -> Unit,
 ) {
     if (state.carregando) {
@@ -93,7 +84,6 @@ fun PerfilProfissionalConteudo(
         }
         return
     }
-    val formaCampo = RoundedCornerShape(12.dp)
     Column(
         Modifier
             .fillMaxWidth()
@@ -114,56 +104,34 @@ fun PerfilProfissionalConteudo(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        OutlinedTextField(
-            value = state.nome,
-            onValueChange = onNome,
-            label = { Text(stringResource(R.string.perfil_nome)) },
-            isError = CampoProfissional.NOME in state.camposComErro,
-            supportingText = obrigatorio(CampoProfissional.NOME in state.camposComErro),
-            singleLine = true,
-            shape = formaCampo,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Next,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = state.numeroRegistro,
-            onValueChange = onRegistro,
-            label = { Text(stringResource(R.string.perfil_registro)) },
-            isError = CampoProfissional.REGISTRO in state.camposComErro,
-            supportingText = obrigatorio(CampoProfissional.REGISTRO in state.camposComErro)
-                ?: { Text(stringResource(R.string.perfil_registro_apoio)) },
-            singleLine = true,
-            shape = formaCampo,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Characters,
-                imeAction = ImeAction.Done,
-            ),
-            modifier = Modifier.fillMaxWidth(),
-        )
+        FormularioProfissional(state, acoes)
         Button(
             onClick = onSalvar,
-            enabled = !state.salvando,
+            enabled = state.podeConcluir,
             shape = FormaCartao,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .height(56.dp),
         ) { Text(stringResource(R.string.acao_salvar), style = MaterialTheme.typography.titleMedium) }
     }
 }
 
-@Composable
-private fun obrigatorio(comErro: Boolean): (@Composable () -> Unit)? =
-    if (comErro) ({ Text(stringResource(R.string.erro_obrigatorio)) }) else null
-
-@Preview(showBackground = true, backgroundColor = 0xFF14495A)
+@Preview(showBackground = true, backgroundColor = 0xFF05242B, heightDp = 900)
 @Composable
 private fun PerfilPreview() {
     AvaliacaoPosturalTheme {
         PerfilProfissionalConteudo(
-            state = PerfilProfissionalUiState(carregando = false, nome = "Paula Reis"),
-            onNome = {},
-            onRegistro = {},
+            state = PerfilProfissionalUiState(
+                carregando = false,
+                dados = ProfissionalInput(
+                    nome = "Paula Reis",
+                    apelido = "Paula",
+                    profissao = Profissao.FISIOTERAPEUTA,
+                    conselho = Conselho.CREFITO,
+                ),
+            ),
+            acoes = AcoesPerfil(),
             onSalvar = {},
         )
     }

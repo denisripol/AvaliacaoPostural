@@ -188,7 +188,7 @@ class AprovarAvaliacao @Inject constructor(
             status = StatusAvaliacao.APROVADA,
             aprovadaEm = relogio.agora(),
             profissionalNome = profissional.nome,
-            profissionalRegistro = profissional.numeroRegistro,
+            profissionalRegistro = profissional.registroCompleto,
             conclusaoFinal = r.avaliacao.conclusaoFinal?.trim(),
             regrasVersao = r.resultado.versaoRegras,
             versaoApp = infoApp.versaoApp,

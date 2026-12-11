@@ -12,10 +12,31 @@ class ProfissionalRepositoryImpl @Inject constructor(
     private val dao: ProfissionalDao,
 ) : ProfissionalRepository {
 
-    override fun observar(): Flow<Profissional?> =
-        dao.observar().map { it?.let { e -> Profissional(e.nome, e.numeroRegistro) } }
+    override fun observar(): Flow<Profissional?> = dao.observar().map { it?.paraDominio() }
 
     override suspend fun salvar(profissional: Profissional) {
-        dao.upsert(ProfissionalEntity(nome = profissional.nome, numeroRegistro = profissional.numeroRegistro))
+        dao.upsert(profissional.paraEntity())
     }
 }
+
+internal fun ProfissionalEntity.paraDominio() = Profissional(
+    nome = nome,
+    numeroRegistro = numeroRegistro,
+    apelido = apelido,
+    profissao = profissao,
+    profissaoOutra = profissaoOutra,
+    conselho = conselho,
+    conselhoOutro = conselhoOutro,
+    contato = contato,
+)
+
+internal fun Profissional.paraEntity() = ProfissionalEntity(
+    nome = nome,
+    numeroRegistro = numeroRegistro,
+    apelido = apelido,
+    profissao = profissao,
+    profissaoOutra = profissaoOutra,
+    conselho = conselho,
+    conselhoOutro = conselhoOutro,
+    contato = contato,
+)

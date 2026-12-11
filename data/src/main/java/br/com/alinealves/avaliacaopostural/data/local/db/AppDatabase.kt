@@ -42,7 +42,7 @@ import br.com.alinealves.avaliacaopostural.data.local.db.entity.ProfissionalEnti
         AchadoEntity::class,
         MedidaEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),

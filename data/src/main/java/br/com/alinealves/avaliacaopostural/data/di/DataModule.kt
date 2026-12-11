@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import br.com.alinealves.avaliacaopostural.data.imagem.ArmazenamentoFotosImpl
 import br.com.alinealves.avaliacaopostural.data.local.db.AppDatabase
+import br.com.alinealves.avaliacaopostural.data.local.db.MIGRACOES_MANUAIS
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AlunoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.AvaliacaoDao
 import br.com.alinealves.avaliacaopostural.data.local.db.dao.ProfissionalDao
@@ -59,6 +60,7 @@ object DatabaseModule {
         val senha = ChaveBancoProvider(context).obterSenha()
         return Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NOME_ARQUIVO)
             .openHelperFactory(SupportOpenHelperFactory(senha))
+            .addMigrations(*MIGRACOES_MANUAIS)
             .build()
     }
 

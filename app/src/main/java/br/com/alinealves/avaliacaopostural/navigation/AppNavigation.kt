@@ -1,6 +1,12 @@
 package br.com.alinealves.avaliacaopostural.navigation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -21,10 +27,27 @@ import br.com.alinealves.avaliacaopostural.feature.avaliacao.pontos.FotoPontosRo
 import br.com.alinealves.avaliacaopostural.feature.avaliacao.recorte.RecorteRoute
 import br.com.alinealves.avaliacaopostural.feature.inicio.AberturaRoute
 import br.com.alinealves.avaliacaopostural.feature.inicio.AvaliacoesRoute
+import br.com.alinealves.avaliacaopostural.feature.profissional.CadastroProfissionalRoute
+import br.com.alinealves.avaliacaopostural.ui.components.fundoDoxa
+
+/**
+ * Raiz da navegação. A primeira tela depende de haver perfil profissional ([DestinoInicialViewModel]);
+ * enquanto o banco responde, mostra só o fundo.
+ */
+@Composable
+fun AppNavigation(destinoInicial: DestinoInicialViewModel = hiltViewModel()) {
+    val destino by destinoInicial.destino.collectAsStateWithLifecycle()
+    val inicial = destino
+    if (inicial == null) {
+        Box(Modifier.fillMaxSize().fundoDoxa())
+        return
+    }
+    Navegacao(inicial)
+}
 
 @Composable
-fun AppNavigation() {
-    val backStack = rememberNavBackStack(Abertura)
+private fun Navegacao(inicial: Rota) {
+    val backStack = rememberNavBackStack(inicial)
     val voltar: () -> Unit = { if (backStack.size > 1) backStack.removeAt(backStack.lastIndex) }
 
     NavDisplay(
@@ -36,6 +59,10 @@ fun AppNavigation() {
             rememberViewModelStoreNavEntryDecorator(),
         ),
         entryProvider = entryProvider {
+            entry<CadastroProfissional> {
+                // Concluído: a pilha passa a ser só [Abertura] (popUpTo(cadastro) inclusive); voltar nunca retorna aqui.
+                CadastroProfissionalRoute(onConcluido = { backStack.substituirPilha(Abertura) })
+            }
             entry<Abertura> {
                 AberturaRoute(onIniciar = { backStack.add(Avaliacoes) })
             }
@@ -135,6 +162,12 @@ private fun NavBackStack<NavKey>.voltarDaExclusao(alunoId: Long?) {
     val detalhe = indexOfFirst { it is DetalheAluno && it.alunoId == alunoId }
     val ate = if (detalhe >= 1) detalhe else lastIndex
     while (size > 1 && lastIndex >= ate) removeAt(lastIndex)
+}
+
+/** Troca a pilha inteira por [destino] (adiciona antes de remover: a pilha nunca fica vazia). */
+private fun NavBackStack<NavKey>.substituirPilha(destino: NavKey) {
+    add(destino)
+    while (size > 1) removeAt(0)
 }
 
 private fun NavBackStack<NavKey>.substituirTopo(destino: NavKey) {
